@@ -31,6 +31,7 @@ B.AirDodge = function(player)
 		and not player.actionstate
 		and not player.climbing
 		and not player.armachargeup
+		and not player.powers[pw_tailsfly]
 		and not player.isjettysyn
 		and not player.revenge
 		and not player.powers[pw_nocontrol]
