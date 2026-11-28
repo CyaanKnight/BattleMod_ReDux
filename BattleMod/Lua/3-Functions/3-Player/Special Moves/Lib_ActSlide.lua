@@ -451,18 +451,17 @@ B.Fang_Collide = function(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,thr
 		end
 
 		//Slide
-		if P_IsObjectOnGround(mo[n1]) then
-			mo[n1].momx = $/3
-			mo[n1].momy = $/3
-		else
+		if plr[n1].actionstate == 2 then
+		if not (plr[n2] and plr[n2].fangmarker) then
 			fanghop(plr[n1])
 		end
 		if plr[n2] then
 			B.DoPlayerTumble(plr[n2], 38, angle[n1], mo[n1].scale*3, true, true)
 		end
-		P_InstaThrust(mo[n2], angle[n2], -mo[n1].scale * 5)
+		P_InstaThrust(mo[n2], angle[n2], -mo[n1].scale * 0)
 		B.ZLaunch(mo[n2], 8 * mo[n2].scale, false)
 		return true
+		end
 	end
 end
 
