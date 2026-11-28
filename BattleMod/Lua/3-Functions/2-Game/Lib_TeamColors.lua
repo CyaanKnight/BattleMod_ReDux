@@ -123,7 +123,7 @@ local enum_table = {
     "fullname"
 }
 
-local debug = true
+local debug = false
 
 local function dprint(...)
     if debug then
