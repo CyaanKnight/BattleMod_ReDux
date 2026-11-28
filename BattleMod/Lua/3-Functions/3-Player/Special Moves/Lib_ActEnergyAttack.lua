@@ -747,7 +747,7 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 		--Next state
 		B.ApplyCooldown(player,cooldown_slice)
 		resetvars(mo)
-		if (player.realbuttons & bt_slashtrigger)
+		if (bt_slashtrigger)
 			mo.momx = $ * 2/3
 			mo.momy = $ * 2/3
 			mo.energyattack_move = $ or mo.angle
@@ -760,14 +760,14 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 			mo.state = S_PLAY_ROLL
 			S_StartSound(mo,sfx_s3ka0)
 			S_StartSound(mo,sfx_cdfm14)
-		else
-			mo.momx = $ / 3
-			mo.momy = $ / 3
-			mo.state = S_PLAY_FALL
-			player.pflags = $&~(PF_SPINNING|PF_JUMPED|PF_THOKKED)
-			player.actionstate = 0
-			player.secondjump = 0
-			S_StartSound(mo,sfx_s3k82)
+		//else
+		//	mo.momx = $ / 3
+		//	mo.momy = $ / 3
+		//	mo.state = S_PLAY_FALL
+		//	player.pflags = $&~(PF_SPINNING|PF_JUMPED|PF_THOKKED)
+		//	player.actionstate = 0
+		//	player.secondjump = 0
+		//	S_StartSound(mo,sfx_s3k82)
 		end
 	end
 	
