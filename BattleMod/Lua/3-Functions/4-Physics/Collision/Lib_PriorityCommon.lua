@@ -129,7 +129,7 @@ B.Priority_Ability = function(player)
 		end
 		//Fang
 		if tailbounce then
-			B.SetPriority(player,0,0,"fang_tailbounce",2,3,"tail bounce")
+			B.SetPriority(player,0,0,"fang_tailbounce",1,1,"tail bounce")
 		end
 		//Metal
 		if dashing then
