@@ -248,7 +248,7 @@ addHook("MobjSpawn",function(mo)
 	if mo.valid
 		mo.hit_sound = hearteffect
 		mo.cantouchteam = true
-		mo.blockable = 1
+		mo.blockable = 2
 		mo.block_stun = 3
 		--mo.block_sound = sfx_s3kb5
 		mo.block_hthrust = 6
