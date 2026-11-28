@@ -3,7 +3,7 @@
 local B = CBW_Battle
 local S = B.SkinVars
 
-local refiretime = 20
+local refiretime = 35
 
 B.NewGunLook = function(player, player_angle, mo)
 	if player_angle == nil then
