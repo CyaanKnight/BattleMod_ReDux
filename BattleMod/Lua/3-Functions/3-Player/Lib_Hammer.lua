@@ -351,7 +351,7 @@ B.HammerControl = function(player)
 			if player.melee_charge >= FRACUNIT
 				B.ZLaunch(mo, FRACUNIT*4, true)
 			else
-				B.ZLaunch(mo, FRACUNIT*3, true)
+				B.ZLaunch(mo, FRACUNIT*2, true)
 			end
 			P_Thrust(mo, player.drawangle, 9*mo.scale)
 			player.melee_state = st_release
