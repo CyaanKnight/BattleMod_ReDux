@@ -434,6 +434,10 @@ B.DoPlayerShove = function(player, inflictor, source, ringdmg, flashtics, sound)
 
 	if B.GuardTrigger(player.mo, inflictor, source, 0) then return true end
 
+	if player.powers[pw_flashing] or player.nodamage then
+		return true
+	end
+
 	if (inflictor==nil) then
 		inflictor = source
 	end
