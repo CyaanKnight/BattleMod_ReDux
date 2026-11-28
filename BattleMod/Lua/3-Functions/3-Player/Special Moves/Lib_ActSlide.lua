@@ -477,7 +477,7 @@ B.Action.Slide_Priority = function(player)
 		and player.actiontime
 	
 	if player.actionstate == 1 then
-		B.SetPriority(player,0,1,"fang_springdrop",2,3,"spring drop")
+		B.SetPriority(player,1,1,"fang_springdrop",2,1,"spring drop")
 	elseif player.actionstate == 2 then
 		B.SetPriority(player,0,1,nil,0,1,"slide")
 	elseif player.actionstate == state_dodgeroll then
