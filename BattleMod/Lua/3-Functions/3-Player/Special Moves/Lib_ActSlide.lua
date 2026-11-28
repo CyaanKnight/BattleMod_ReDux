@@ -481,7 +481,7 @@ B.Action.Slide_Priority = function(player)
 	elseif player.actionstate == 2 then
 		B.SetPriority(player,0,0,"knuckles_glide",1,3,"slide")
 	elseif player.actionstate == state_dodgeroll then
-		B.SetPriority(player,0,1,nil,0,1,"dodge roll")
+		B.SetPriority(player,1,1,nil,1,1,"dodge roll")
 	end
 end
 
