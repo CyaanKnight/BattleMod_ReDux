@@ -92,7 +92,7 @@ end
 local FlameDash = function(player)
 	local mo = player.mo
 	mo.state = S_PLAY_ROLL
-	P_Thrust(mo, mo.angle, 30*mo.scale)
+	P_Thrust(mo, mo.angle, 10*mo.scale)
 	S_StartSound(mo,sfx_s3k43)
 	player.pflags = ($|PF_THOKKED|PF_SHIELDABILITY) & ~PF_NOJUMPDAMAGE
 end
