@@ -69,6 +69,7 @@ function B.DoSuperOff(player)
 
     mo.renderflags = $ & ~RF_FULLBRIGHT
     mo.eflags = $ & ~MFE_FORCESUPER
+    mo.state = $
 
     --B.ResetPlayerProperties(player,(player.pflags & PF_JUMPED),(player.pflags & PF_THOKKED))
 
