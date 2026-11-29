@@ -424,6 +424,7 @@ B.invinciblespark = function(player)
 	if player.powers[pw_invulnerability] then
 		if player.invbarrier and player.invbarrier.valid then
 			P_MoveOrigin(player.invbarrier, mo.x, mo.y, (P_MobjFlip(mo) and mo.z+mo.height/2) or mo.z-mo.height/2)
+			player.invbarrier.fuse = 2
 		else
 			player.invbarrier = P_SpawnMobjFromMobj(mo, 0,0,20*mo.scale, MT_INVINCIBLE_LIGHT)
 			player.invbarrier.frame = ($ & ~FF_TRANSMASK) | FF_TRANS80
