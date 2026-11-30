@@ -128,6 +128,8 @@ function B.BattleSuper_ThinkFrame(player)
                         S_StartSound(nil, sfx_s3k46, otherplayer)
                     end
                 end
+                
+                S_StartSound(nil, sfx_supert)
 
                 if (player.powers[pw_shield] & SH_NOSTACK) then
                     S_StartSound(mo, sfx_shattr)
