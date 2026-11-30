@@ -211,22 +211,25 @@ function B.BattleSuper_PostThinkFrame(player)
                         static = false
                     end
                 else
-                    nocolor = true
+                    supercolor = player.skincolor
+                    static = true
+                    nocolor = false
                 end
             else
                 if custom_supercolor then
                     static = player.static_supercolor
                     supercolor = custom_supercolor
-                elseif skin_supercolor
+                elseif skin_supercolor then
                     static = false
                     supercolor = skin_supercolor
                 else
                     nocolor = true
                 end
             end
-
             
-            if not(nocolor) then
+            if nocolor then
+                -- do nothing???
+            else
                 if static then
                     mo.color = supercolor
                 else
