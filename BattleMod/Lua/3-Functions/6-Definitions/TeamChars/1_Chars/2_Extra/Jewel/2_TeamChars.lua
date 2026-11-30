@@ -4,5 +4,5 @@ B.AddTeamChar("jewel", {
     flagsprite = freeslot("SPR_JEWELFLAG"),
     skincolor = SKINCOLOR_ICY,
     supercolor = SKINCOLOR_SUPERSKY1,
-    iconcolor = SKINCOLOR_CYAN
+    iconcolor = SKINCOLOR_BLUE
 })

@@ -42,7 +42,8 @@ B.AddTeamChar("amy", {
 B.AddTeamChar("fang", {
     flagsprite = SPR_FANGFLAG,
     skincolor = SKINCOLOR_MAUVE,
-    supercolor = SKINCOLOR_SUPERLAVENDER1
+    supercolor = SKINCOLOR_SUPERLAVENDER1,
+	iconcolor = SKINCOLOR_PURPLE
 })
 
 B.AddTeamChar("metalsonic", {
@@ -55,5 +56,6 @@ B.AddTeamChar("metalsonic", {
 B.AddTeamChar("eggman", {
     flagsprite = SPR_EGGFLAG,
     skincolor = SKINCOLOR_JET,
-    supercolor = SKINCOLOR_SUPERJET1
+    supercolor = SKINCOLOR_SUPERJET1,
+	iconcolor = SKINCOLOR_CARBON
 })
