@@ -253,10 +253,6 @@ function B.SetRandomTeams()
 	end
 end
 
-COM_AddCommand("bro", do
-	print(B.LeftTeam_Info.name+"|"+B.RightTeam_Info.name)
-end)
-
 
 function B.VerifyColor(color)
 	if pcall(do return skincolors[color] end) then
