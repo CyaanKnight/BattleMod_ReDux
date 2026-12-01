@@ -92,7 +92,7 @@ end
 local FlameDash = function(player)
 	local mo = player.mo
 	mo.state = S_PLAY_ROLL
-	P_Thrust(mo, mo.angle, 30*mo.scale)
+	P_Thrust(mo, mo.angle, 10*mo.scale)
 	S_StartSound(mo,sfx_s3k43)
 	player.pflags = ($|PF_THOKKED|PF_SHIELDABILITY) & ~PF_NOJUMPDAMAGE
 end
@@ -150,7 +150,7 @@ B.CanShieldActive = function(player)
 		and not player.actionstate
 		and not player.powers[pw_nocontrol]
 		and not (player.pflags&PF_SHIELDABILITY)
-		and not (player.mo and player.mo.valid and player.mo.dropdash_prep)
+		and not (player.mo.sonic_instashield or (not(player.battleconfig_nospinshield) and player.mo.recurl_actionable))
 	then
 		return true
 	end

@@ -119,7 +119,7 @@ B.PlayerThinkFrame = function(player)
 		player.lasthoming = leveltime
 	end
 
-	local knuckle_busted_flag = (pmo and pmo.valid and pmo.kgrabbed and pmo.kgrabbed.valid and pmo.kgrabbed.actionstate)
+	local knuckle_busted_flag = (pmo and pmo.valid and pmo.kgrabbed and pmo.kgrabbed.valid)
 	local knuckle_busted = (pmo and pmo.valid and pmo.tracer and pmo.tracer.valid and pmo.tracer.player and pmo.tracer.player.kgrab and pmo.tracer.player.kgrab.valid and pmo.tracer.player.kgrab == pmo)
 
 
@@ -155,12 +155,33 @@ B.PlayerThinkFrame = function(player)
 	if player.lockmove then
 		player.lockmove = false
 	end
+
+	if player.hidefollowmobj == nil then
+		player.hidefollowmobj = 0
+	end
+
+	if player.hidefollowmobj > 0 then
+
+		player.hidefollowmobj = $-1
+
+		if player.followmobj and player.followmobj.valid then
+			if player.hidefollowmobj == 0 then
+				player.followmobj.flags2 = $ & ~MF2_DONTDRAW
+			else
+				player.followmobj.flags2 = $|MF2_DONTDRAW
+			end
+		end
+
+	end
 	
 	--Skinvars
 	B.GetSkinVars(player)
 	
 	--Tumble state
 	B.Tumble(player)
+
+	--Stunned
+	B.Stunned(player)
 	
 	--Ability control
 	B.GuardControl(player)--Check if guard is allowed

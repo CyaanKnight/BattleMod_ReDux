@@ -36,7 +36,8 @@ local vertwidth = ANG15/2 //Vertical spread
 local blastcount1 = 3
 local blastcount2 = 5
 local blastbuffer = 15 --Time between each auto-shot
-local dashslice_buildup = 8
+local dashslice_buildup = 10
+local dashslice_cost = 10
 
 local charged_meteroverride = 35552
 
@@ -57,7 +58,8 @@ local spawnslashes = function(player, mo)
 	x = mo.x+P_ReturnThrustX(nil,mo.angle+angoff,dist)
 	y = mo.y+P_ReturnThrustY(nil,mo.angle+angoff,dist)
 	z = mo.z - (((player.mo.eflags & MFE_VERTICALFLIP) and FixedMul(mobjinfo[MT_DUST].height, mo.scale)) or 0) --overlayZ(mo, MT_DUST, (mo.flags2 & MF2_OBJECTFLIP))
-	B.ApplyFlip(mo, P_SpawnMobj(x,y,z,MT_DUST))
+	local dust = P_SpawnMobj(x,y,z,MT_DUST)
+	if dust and dust.valid then B.ApplyFlip(mo, dust) end
 	--Slashes
 	local dist = 46*mo.scale
 	local x,y,z,s
@@ -74,9 +76,9 @@ local spawnslashes = function(player, mo)
 		s = S_SLASH1
 		S_StartSound(mo,sfx_rail1)
 	end
-	local missile = B.ApplyFlip(mo, P_SpawnXYZMissile(mo,mo,MT_SLASH,x,y,z))
+	local missile = P_SpawnXYZMissile(mo,mo,MT_SLASH,x,y,z)
 	if missile and missile.valid then
-		--B.ApplyFlip(mo, missile)
+		B.ApplyFlip(mo, missile)
 		missile.momz = 0 -- Prevent dash claws from moving vertically
 		missile.state = s
 		missile.scale = FixedMul($*2, mo.scale)
@@ -651,7 +653,7 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 	if slashtrigger then
 		--Next state
 
-		B.PayRings(player,player.actionrings)
+		B.PayRings(player,dashslice_cost)
 		player.exhaustmeter = FRACUNIT
 		player.actionstate = state_dashslicerprep
 		if player.actiontime >= threshold2
@@ -667,12 +669,31 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 	end
 	
 	if (player.actionstate == state_dashslicerprep) then
-		player.actiontext = "Dash Slicer Claw"
-		mo.state = S_PLAY_DASH
+		mo.state = S_PLAY_WALK
 		mo.frame = 0
-		mo.sprite2 = SPR2_DASH
+		mo.sprite = SPR_PLAY
+		mo.sprite2 = SPR2_MSC2
+		player.actiontext = "Dash Slicer Claw"
 		local pos = mo.energyattack_stasis
 		P_MoveOrigin(mo, mo.x, mo.y, pos)
+
+		-- move backwards when slicer is preparing (holding back will push you further)
+		local move = sliceAngle(player, player.realforwardmove, player.realsidemove, player.realangleturn<<16)
+		local spd = FixedMul((min(3, 1+player.actiontime) * FRACUNIT)/B.WaterFactor(mo),mo.scale)
+		if twodlevel or mo.flags2&MF2_TWOD then
+			spd = $*3/4
+		end
+		P_Thrust(mo, move, -spd) 
+
+		-- make metal flash when prepping
+		if not (player.actiontime % 3) then
+			local flashghost = P_SpawnGhostMobj(mo)
+			flashghost.type = MT_OVERLAY
+			flashghost.frame = (mo.frame & FF_FRAMEMASK)
+			flashghost.blendmode = AST_SUBTRACT
+			flashghost.tics = 2
+		end
+
 		if player.actiontime >= dashslice_buildup then
 			S_StopSoundByID(mo, sfx_hclwt)
 			S_StopSoundByID(mo, sfx_hclwe)
@@ -703,7 +724,7 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 		end
 		P_SpawnGhostMobj(mo)
 		--print(player.actiontime)
-		local spd = FixedMul((min(12, 10+player.actiontime) * FRACUNIT)/B.WaterFactor(mo),mo.scale)
+		local spd = FixedMul((min(14, 12+player.actiontime) * FRACUNIT)/B.WaterFactor(mo),mo.scale)
 		if twodlevel or mo.flags2&MF2_TWOD then
 			spd = $*3/4
 		end
@@ -712,7 +733,7 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 		P_Thrust(mo, move, spd)
 		player.pflags = $|PF_SPINNING
 		player.powers[pw_strong] = $|STR_ANIM|STR_PUNCH
-		
+
 		if player.actiontime >= 3
 			spawnslashes(player,mo)
 		end
@@ -726,7 +747,7 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 		--Next state
 		B.ApplyCooldown(player,cooldown_slice)
 		resetvars(mo)
-		if (player.realbuttons & bt_slashtrigger)
+		if (bt_slashtrigger)
 			mo.momx = $ * 2/3
 			mo.momy = $ * 2/3
 			mo.energyattack_move = $ or mo.angle
@@ -739,14 +760,14 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 			mo.state = S_PLAY_ROLL
 			S_StartSound(mo,sfx_s3ka0)
 			S_StartSound(mo,sfx_cdfm14)
-		else
-			mo.momx = $ / 3
-			mo.momy = $ / 3
-			mo.state = S_PLAY_FALL
-			player.pflags = $&~(PF_SPINNING|PF_JUMPED|PF_THOKKED)
-			player.actionstate = 0
-			player.secondjump = 0
-			S_StartSound(mo,sfx_s3k82)
+		//else
+		//	mo.momx = $ / 3
+		//	mo.momy = $ / 3
+		//	mo.state = S_PLAY_FALL
+		//	player.pflags = $&~(PF_SPINNING|PF_JUMPED|PF_THOKKED)
+		//	player.actionstate = 0
+		//	player.secondjump = 0
+		//	S_StartSound(mo,sfx_s3k82)
 		end
 	end
 	

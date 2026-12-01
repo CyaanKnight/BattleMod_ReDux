@@ -10,7 +10,7 @@ local sideangle = ANG30 - ANG10
 local air_special = 9
 local piko_special = 11 
 local piko_cooldown = TICRATE * 2
-local pikowave_duration = TICRATE
+local pikowave_duration = 22
 local ALLOWCHARGEHAMMER = false
 
 local function heartcolor(msl, player, bluecolor, redcolor)
@@ -37,7 +37,7 @@ local function twin(player, twirl)
 	//Extra projectiles
 	player.melee_charge = 0
 	local powerjump = not (pflags&PF_NOJUMPDAMAGE)
-	if true --not(pflags&PF_NOJUMPDAMAGE)
+	if powerjump --not(pflags&PF_NOJUMPDAMAGE)
 		local mo = player.mo
 		local speed = mo.scale * 20
 		local lefthearts = -1
@@ -326,9 +326,6 @@ B.HammerControl = function(player)
 		if watchout1 then
 			B.DrawAimLine(player, mo.angle)
 		end
-		if not P_IsObjectOnGround(mo) then
-			player.charflags = $ & ~SF_NOSKID
-		end
 	end
 
 	if not(P_IsObjectOnGround(mo))
@@ -354,7 +351,7 @@ B.HammerControl = function(player)
 			if player.melee_charge >= FRACUNIT
 				B.ZLaunch(mo, FRACUNIT*4, true)
 			else
-				B.ZLaunch(mo, FRACUNIT*3, true)
+				B.ZLaunch(mo, FRACUNIT*2, true)
 			end
 			P_Thrust(mo, player.drawangle, 9*mo.scale)
 			player.melee_state = st_release
@@ -384,6 +381,9 @@ B.HammerControl = function(player)
 			doGroundHearts(player)
 		end
 		player.melee_state = st_idle
+		player.charflags = $ &~ SF_NOSKID
+	elseif player.melee_state == st_release then
+		player.charflags = $ | SF_NOSKID
 	end
 end
 
@@ -519,4 +519,16 @@ B.ChargeHammer = function(player)
 	mo.frame = 0
 	player.charability2 = CA2_NONE //Make Amy vulnerable during holding frames
 	return true
+end
+
+local twinning = function(player)
+    return (B.GetSkinVarsFlags(player) & SKINVARS_ROSY) and ((player.charability == CA_TWINSPIN) or (player.charability2 == CA2_MELEE)) and
+           (player.panim == PA_ABILITY) and (player.mo.state == S_PLAY_TWINSPIN) and
+           (player.powers[pw_strong] & STR_TWINSPIN) and player.mo.melee_hammertwirl
+end
+
+B.AmyTwinSpin_MonitorBounce = function(monitor, amy)
+	if monitor and monitor.valid and not(monitor.player) and amy and amy.valid and amy.player and twinning(amy.player) then
+        amy.player.pflags = $ & ~PF_THOKKED
+    end
 end

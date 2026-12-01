@@ -3,7 +3,7 @@
 local B = CBW_Battle
 local S = B.SkinVars
 
-local refiretime = 20
+local refiretime = 35
 
 B.NewGunLook = function(player, player_angle, mo)
 	if player_angle == nil then
@@ -402,7 +402,17 @@ local function newGunslinger(player)
 			//Air function
 			if not(P_IsObjectOnGround(mo))
 			and not(player.pflags&PF_BOUNCING)
-				B.ResetPlayerProperties(player,false,true)
+				local thokked = false
+				local jumped = true
+
+				if mo._slinger_stick and mo._slinger_stick.valid then
+					if not(player.pflags&PF_JUMPED) then
+						thokked = true
+						jumped = false
+					end
+				end
+
+				B.ResetPlayerProperties(player,jumped,thokked)
 				P_Thrust(mo,mo.angle+ANGLE_180,mo.scale*10)
 				P_SetObjectMomZ(mo,FRACUNIT*5,true)
 				mo.momx = $/2
@@ -544,10 +554,11 @@ B.CustomGunslinger = function(player)
 
 	//Player is damaged
 	
-	if P_PlayerInPain(player)
+	if P_PlayerInPain(player) or player.tumble or player.guard or player.airdodge>0 then
 		player.airgun = false
 		player.gunheld = 0
-	return end
+		return 
+	end
 
 	local skin = S[player.mo.skin] or S[-1]
 	local sliding = skin.special == B.Action.Slide

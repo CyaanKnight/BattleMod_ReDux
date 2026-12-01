@@ -1,4 +1,4 @@
-mobjinfo[MT_CORK].speed = 60*FRACUNIT
+mobjinfo[MT_CORK].speed = 50*FRACUNIT
 
 freeslot(
     "spr2_fair",

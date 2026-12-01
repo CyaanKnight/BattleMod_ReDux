@@ -400,6 +400,8 @@ B.DoPlayerTumble = function(player, time, angle, thrust, force, nostunbreak, stu
 	player.mo.state = S_PLAY_PAIN
 	player.pflags = $&~(PF_GLIDING|PF_JUMPED|PF_BOUNCING|PF_SPINNING|PF_THOKKED|PF_SHIELDABILITY)
 	
+	player.blocked_stunbreak = nil
+
 	player.tumble = time
 	player.tumble_stunbreakcost = stunbreakcost
 	player.tumble_stunbreaktics = stunbreaktics
@@ -428,6 +430,65 @@ B.DoPlayerTumble = function(player, time, angle, thrust, force, nostunbreak, stu
 	player.tumble_nostunbreak = nostunbreak	-- used for parry
 end
 
+B.DoPlayerShove = function(player, inflictor, source, ringdmg, flashtics, sound)
+
+	if B.GuardTrigger(player.mo, inflictor, source, 0) then return true end
+
+	if player.powers[pw_flashing] or player.nodamage then
+		return true
+	end
+
+	if (inflictor==nil) then
+		inflictor = source
+	end
+
+	if (source==nil) then
+		source = inflictor
+	end
+
+	if (ringdmg==nil) or (ringdmg<=0) then
+		ringdmg = 5
+	end
+
+	local burstrings = max(player.rings-ringdmg, 0)
+
+	if (player.rings <= ringdmg) then
+		P_DamageMobj(player.mo, inflictor, source, 0)
+		return false
+	else
+		player.rings = burstrings
+		player.powers[pw_flashing] = ((flashtics~=nil) and flashtics) or 10
+
+		--Knock rings out from the player's head
+		local top = player.mo.z+(P_MobjFlip(player.mo)*player.mo.height)
+		for i = 1, ringdmg do
+			local ring = P_SpawnMobj(player.mo.x, player.mo.y, top, MT_FLINGRING)
+			if ring and ring.valid then
+				ring.flags = $|MF_NOCLIPTHING
+				ring.extravalue1 = 10
+				ring.fuse = TICRATE*2
+				ring.angle = P_RandomRange(1, 5)*ANGLE_45
+				ring.scale = player.mo.scale
+				P_InstaThrust(ring, ring.angle, player.mo.scale*(P_RandomRange(2, 5)))
+				P_SetObjectMomZ(ring, player.mo.scale*(2+P_RandomRange(2, 5)), false)
+			end
+		end
+		if source.player then
+			source.player.score = $+10
+		end
+		player.score = max(0, $-10)
+		S_StartSound(player.mo, sound or sfx_s3kaa)
+		local score = P_SpawnMobj(player.mo.x, player.mo.y, player.mo.z + P_MobjFlip(player.mo)*(player.mo.height/2), MT_SCORE)
+		if score and score.valid then
+			score.scale = player.mo.scale
+			score.state = mobjinfo[MT_SCORE].spawnstate+11
+			if P_MobjFlip(player.mo)==-1 then
+				score.flags2 = $|MF2_OBJECTFLIP
+			end
+		end
+	end
+end
+
 B.Tumble = function(player)
 	if not (player and player.valid and player.tumble and player.mo and player.mo.valid) then
 		return
@@ -441,6 +502,8 @@ B.Tumble = function(player)
 			endtumble = true
 		end
 	end
+
+	local doguard = B.ButtonCheck(player,player.battleconfig_guard)
 	
 	--End tumble
 	if player.isjettysyn
@@ -448,6 +511,14 @@ B.Tumble = function(player)
 	or (P_PlayerInPain(player) and player.powers[pw_flashing] == 3*TICRATE)
 	or endtumble
 	then
+
+		if B.StunBreakAllowed(player) and (player.stunbreak_wait==0) and (player.stunbreakcosttext~=nil and (player.rings >= player.stunbreakcosttext)) then
+			if doguard then
+				B.DoStunBreak(player, player.stunbreakcosttext)
+			end
+		end
+
+
 		player.tumble = nil
 		player.lockmove = false
 		player.drawangle = mo.angle
@@ -456,6 +527,7 @@ B.Tumble = function(player)
 		if not (P_IsObjectOnGround(mo) or P_PlayerInPain(player))
 			mo.state = S_PLAY_FALL
 		end
+
 		return
 	end
 	
@@ -494,41 +566,48 @@ B.Tumble = function(player)
 		player.panim = PA_PAIN
 		mo.state = S_PLAY_PAIN
 		
-		player.airdodge_spin = $ + ANGLE_45
-		player.drawangle = mo.angle + player.airdodge_spin
-
+		if player.airdodge_spin ~= nil then
+			player.airdodge_spin = $ + ANGLE_45
+			player.drawangle = mo.angle + player.airdodge_spin
+		end
+		
 		if not (player.tumble % 4)-- and not P_PlayerInPain(player)
 			local g = P_SpawnGhostMobj(mo)
 			g.color = SKINCOLOR_BLACK
 			g.colorized = true
 			g.destscale = g.scale * 2
 		end
-
-		if player.tumble_nostunbreak
-			local spd = 6
-			local angle = leveltime*ANG1*spd
-			local radius = 64*FRACUNIT
-			local x = FixedMul(cos(angle), radius)
-			local y = FixedMul(sin(angle), radius)
-			local z = sin(leveltime*FRACUNIT*TICRATE*spd)*32
-			local star1 = P_SpawnMobjFromMobj(mo,x,y,(mo.height*2)+z,MT_THOK)
-			local star2 = P_SpawnMobjFromMobj(mo,-x,-y,(mo.height*2)-z,MT_THOK)
-			for _, star in ipairs({star1, star2}) do
-				if star and star.valid
-					star.target = mo
-					star.sprite = SPR_NSTR
-					star.frame = B.Wrap(leveltime/3, 0, 14)
-					star.scale = $/2
-					star.destscale = 1
-				end
-			end
-		end
-
-		-- hi
 	end
 
 	--Do tumble physics
 	player.pflags = $ | PF_FULLSTASIS
+end
+
+B.Stunned = function(player)
+
+	local mo = player.mo
+
+	if not(mo and mo.valid) then return end
+
+	if player.stunbreak_wait then
+		local spd = 6
+		local angle = leveltime*ANG1*spd
+		local radius = 64*FRACUNIT
+		local x = FixedMul(cos(angle), radius)
+		local y = FixedMul(sin(angle), radius)
+		local z = sin(leveltime*FRACUNIT*TICRATE*spd)*32
+		local star1 = P_SpawnMobjFromMobj(mo,x,y,(mo.height*2)+z,MT_THOK)
+		local star2 = P_SpawnMobjFromMobj(mo,-x,-y,(mo.height*2)-z,MT_THOK)
+		for _, star in ipairs({star1, star2}) do
+			if star and star.valid
+				star.target = mo
+				star.sprite = SPR_NSTR
+				star.frame = B.Wrap(leveltime/3, 0, 14)
+				star.scale = $/2
+				star.destscale = 1
+			end
+		end
+	end
 end
 
 B.TestScript = function(player, ...)

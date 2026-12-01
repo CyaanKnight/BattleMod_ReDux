@@ -5,7 +5,7 @@ local cooldown2 = TICRATE * 3/2
 local duration = 3 * TICRATE
 local xythrust = 26
 local zthrust = 9
-local dropspeed = 20
+local dropspeed = 22
 local nojumpwindow = 8
 local rollspeed = 38
 local dodgeroll_time = 12
@@ -42,6 +42,7 @@ B.Action.Slide = function(mo,doaction)
 	end
 	if player.pflags&PF_BOUNCING
 		player.actiontext = "Spring Drop"
+		player.actionrings = 5
 	end
 	
 	//Perform Thrust
@@ -72,6 +73,7 @@ B.Action.Slide = function(mo,doaction)
 	
    //Perform dodge roll
 	if dodgeroll_trigger
+		player.dodgeroll_angle = nil
 		B.PayRings(player)
 		player.actionstate = state_dodgeroll
 		player.actiontime = 0
@@ -82,6 +84,7 @@ B.Action.Slide = function(mo,doaction)
 			local speed = mo.scale*P_RandomRange(5,10)
 			P_InstaThrust(dust,angle,speed)
 		end
+		player.dodgeroll_angle = ((player.pflags & PF_ANALOGMODE) and player.thinkmoveangle) or mo.angle
 	end
 	if player.actionstate == state_dodgeroll
 	    if P_PlayerInPain(player) or (mo.eflags&MFE_SPRUNG) then
@@ -90,6 +93,14 @@ B.Action.Slide = function(mo,doaction)
 			B.ApplyCooldown(player, cooldown2)
 			return
 		end
+
+		local angle = player.dodgeroll_angle
+		
+		if player.actiontime <= 2 then
+			angle = ((player.pflags & PF_ANALOGMODE) and player.thinkmoveangle) or mo.angle
+			player.dodgeroll_angle = angle
+		end
+
 		player.lockaim = true
 		player.lockmove = true
 		//Cancel dodgeroll and do slide on ground
@@ -97,7 +108,8 @@ B.Action.Slide = function(mo,doaction)
 			player.actionstate = 2
 			player.actiontime = duration
 			player.lockjumpframe = nojumpwindow
-			P_InstaThrust(mo,mo.angle,rollspeed*mo.scale/water)
+			P_InstaThrust(mo,angle,rollspeed*mo.scale/water)
+			player.drawangle = angle
 			player.slidebouncex = mo.momx
 			player.slidebouncey = mo.momy
 			player.slidebouncez = abs(mo.momz)
@@ -107,9 +119,17 @@ B.Action.Slide = function(mo,doaction)
 			return
 		end
 	    mo.state = S_PLAY_ROLL
-		P_InstaThrust(mo,mo.angle,rollspeed*mo.scale/water)
+		player.pflags = $|PF_SPINNING
+		player.drawangle = angle
+		P_InstaThrust(mo,angle,rollspeed*mo.scale/water)
 		P_SetObjectMomZ(mo,0,false)
-		P_SpawnGhostMobj(mo)
+		if not(leveltime%3) then
+			local ghost = P_SpawnGhostMobj(mo)
+			if ghost and ghost.valid then
+				ghost.colorized = true
+				ghost.fuse = 10
+			end
+		end
 		if player.actiontime%3 == 1 and P_IsObjectOnGround(mo) then
 			S_StartSound(mo, sfx_s3k7e, player)
 			local r = mo.radius/FRACUNIT
@@ -189,7 +209,13 @@ B.Action.Slide = function(mo,doaction)
 	end
 	if player.actionstate == 1
 		player.actiontime = $+1
-		P_SpawnGhostMobj(mo)
+		if not(leveltime%3) then
+			local ghost = P_SpawnGhostMobj(mo)
+			if ghost and ghost.valid then
+				ghost.colorized = true
+				ghost.fuse = 10
+			end
+		end
 	end
 	
 	//Drop bombs
@@ -197,7 +223,7 @@ B.Action.Slide = function(mo,doaction)
 	and bouncing
 	and ((mo.eflags & MFE_JUSTHITFLOOR) or P_IsObjectOnGround(mo))
 		B.ApplyCooldown(player,cooldown)
-		player.nobombjump = true
+		/*player.nobombjump = true
 		if mo._fbomb and mo._fbomb.valid then
 			mo._fbomb.fuse = min(1, $)
 			if (mo._fbomb.fuse <= 0) then
@@ -210,11 +236,12 @@ B.Action.Slide = function(mo,doaction)
 			mo._fbomb.momx = 0
 			mo._fbomb.momy = 0
 			P_SetObjectMomZ(mo._fbomb, mo.scale*10*P_MobjFlip(mo))
-			mo._fbomb.flags = $|MF_BOUNCE|MF_GRENADEBOUNCE
-			mo._fbomb.scale = mo.scale*5/4
+			mo._fbomb.flags = $|MF_BOUNCE|MF_GRENADEBOUNCE|MF_SHOOTABLE
+			mo._fbomb.flags2 = $ & ~MF2_FRET
+			mo._fbomb.scale = mo.scale*5/3
 			mo._fbomb.bombtype = 0
-			mo._fbomb.fuse = 4*TICRATE
-		end
+			mo._fbomb.fuse = 9*TICRATE
+		end*/
 		player.actiontime = 0
 		player.actionstate = 0
 	elseif player.actionstate == 1
@@ -233,6 +260,7 @@ B.Action.Slide = function(mo,doaction)
 
 	if sliding then
 	    if P_PlayerInPain(player) or (mo.eflags&MFE_SPRUNG) or (player.pflags&PF_SLIDING) then
+			player.pflags = $ & ~PF_SPINNING
 			player.actionstate = 0
 			player.actiontime = 0
 			B.ApplyCooldown(player, cooldown2)
@@ -252,8 +280,8 @@ B.Action.Slide = function(mo,doaction)
 					MT_DUST
 				)
 			end
-		else
-			player.lockjumpframe = max(2, $)
+		//else
+		//	player.lockjumpframe = max(2, $)
 		end
 
 		if not(leveltime%3) then
@@ -296,6 +324,7 @@ B.Action.Slide = function(mo,doaction)
 		player.slidebouncez = abs(mo.momz)
 
 		if player.actiontime == 0
+		or (B.PlayerButtonPressed(player, player.battleconfig_special, false) and not(player.lockjumpframe))
 		or FixedHypot(mo.momx - player.cmomx, mo.momy - player.cmomy) < 4 * mo.scale
 		or player.powers[pw_carry] then
 	//	or not grounded then
@@ -313,20 +342,6 @@ B.Action.Slide = function(mo,doaction)
 			player.actionsuper = false
 			B.ApplyCooldown(player, cooldown)
 			return
-		end
-
-		if player.cmd.buttons & BT_FIRENORMAL
-		and player.lastbuttons & BT_FIRENORMAL == 0 then
-			if P_IsObjectOnGround(mo) then
-				mo.state = S_PLAY_STND
-			else
-				mo.state = S_PLAY_FALL
-			end
-
-			player.pflags = $ & ~PF_SPINNING
-			player.actionstate = 0
-			player.actionsuper = false
-			B.ApplyCooldown(player, cooldown)
 		end
 	end
 
@@ -346,7 +361,7 @@ local function fanghop(player)
 	mo.momy = $ * -1/6
 	player.actionstate = 0
 	player.actiontime = 0
-	player.pflags = ($ | (PF_JUMPED | PF_STARTJUMP | PF_NOJUMPDAMAGE)) & ~PF_THOKKED
+	player.pflags = ($ | (PF_JUMPED | PF_STARTJUMP | PF_NOJUMPDAMAGE)) & ~(PF_THOKKED|PF_SPINNING)
 	player.powers[pw_nocontrol] = 10
 end
 
@@ -379,15 +394,15 @@ end
 
 B.Fang_Collide = function(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,thrust,thrust2,collisiontype)
 	//Spring Drop
-	if plr[n1] and plr[n1].actionstate == 1 and plr[n1].pflags&PF_BOUNCING and not P_IsObjectOnGround(mo[n1]) then
+	if plr[n1] and atk[n1] == 2 and plr[n1].actionstate == 1 and plr[n1].pflags&PF_BOUNCING and not P_IsObjectOnGround(mo[n1]) then
 		plr[n1].pflags = $|PF_BOUNCING
-		mo[n1].state = S_PLAY_BOUNCE
+		mo[n1].state = S_PLAY_BOUNCE_LANDING
 		plr[n1].actionstate = 0
 		plr[n1].actiontime = 0
 		plr[n1].nobombjump = true
 		B.ApplyCooldown(plr[n1],cooldown)
 		S_StartSound(mo[n1], sfx_boingf)
-		if mo._fbomb and mo._fbomb.valid then
+		/*if mo._fbomb and mo._fbomb.valid then
 			mo._fbomb.fuse = min(1, $)
 			if (mo._fbomb.fuse <= 0) then
 				P_RemoveMobj(mo._fbomb)
@@ -399,12 +414,17 @@ B.Fang_Collide = function(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,thr
 			mo._fbomb.momx = 0
 			mo._fbomb.momy = 0
 			P_SetObjectMomZ(mo._fbomb, mo[n1].scale*8*P_MobjFlip(mo[n1]))
-			mo._fbomb.flags = $ &~ (MF_GRENADEBOUNCE)
-			mo._fbomb.scale = mo[n1].scale*5/4
+			mo._fbomb.flags = $|MF_SHOOTABLE & ~(MF_GRENADEBOUNCE)
+			mo._fbomb.flags2 = $ & ~MF2_FRET
+			mo._fbomb.scale = mo[n1].scale*5/3
 			mo._fbomb.bombtype = 0
-			mo._fbomb.fuse = 4*TICRATE
-		end
-	end
+			mo._fbomb.fuse = 9*TICRATE
+		end*/
+	elseif plr[n1] and atk[n1] == 2 and plr[n1].pflags&PF_BOUNCING then
+	    plr[n1].pflags = $|PF_BOUNCING
+        mo[n1].state = S_PLAY_BOUNCE_LANDING
+		S_StartSound(mo[n1], sfx_boingf)
+    end
 
 	if not (plr[n1] and plr[n1].fangmarker) then
 		return false
@@ -423,7 +443,7 @@ B.Fang_Collide = function(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,thr
 				fanghop(plr[n1])
 			end
 			if plr[n2] then
-				B.DoPlayerTumble(plr[n2], 28, angle[n1], mo[n1].scale*3, true, true)
+				B.DoPlayerTumble(plr[n2], 38, angle[n1], mo[n1].scale*3, true, true)
 			end
 			P_InstaThrust(mo[n2], angle[n2], mo[n1].scale * 5)
 			B.ZLaunch(mo[n2], 8 * mo[n2].scale, false)
@@ -431,26 +451,17 @@ B.Fang_Collide = function(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,thr
 		end
 
 		//Slide
-		if P_IsObjectOnGround(mo[n1]) then
-			mo[n1].momx = $/3
-			mo[n1].momy = $/3
-		else
-			P_InstaThrust(mo[n1], angle[n2], -15 * mo[n1].scale)
-			P_SetObjectMomZ(mo[n1], 13 * mo[n1].scale)
-			mo[n1].angle = angle[n2]
-			plr[n1].drawangle = angle[n2]
-			plr[n1].actionstate = 0
-			plr[n1].actiontime = 0
-			plr[n1].pflags = ($|PF_JUMPED|PF_STARTJUMP) & ~PF_SPINNING
-			plr[n1].mo.state = S_PLAY_FALL
-			plr[n1].lockjumpframe = 0
+		if plr[n1].actionstate == 2 then
+		if not (plr[n2] and plr[n2].fangmarker) then
+			fanghop(plr[n1])
 		end
 		if plr[n2] then
-			B.DoPlayerTumble(plr[n2], 28, angle[n1], mo[n1].scale*3, true, true)
+			B.DoPlayerTumble(plr[n2], 38, angle[n1], mo[n1].scale*3, true, true)
 		end
-		P_InstaThrust(mo[n2], angle[n2], -mo[n1].scale * 5)
+		P_InstaThrust(mo[n2], angle[n2], -mo[n1].scale * 0)
 		B.ZLaunch(mo[n2], 8 * mo[n2].scale, false)
 		return true
+		end
 	end
 end
 
@@ -465,11 +476,11 @@ B.Action.Slide_Priority = function(player)
 		and player.actiontime
 	
 	if player.actionstate == 1 then
-		B.SetPriority(player,0,1,"fang_springdrop",2,3,"spring drop")
+		B.SetPriority(player,1,1,"fang_springdrop",2,1,"spring drop")
 	elseif player.actionstate == 2 then
-		B.SetPriority(player,0,1,nil,0,1,"slide")
+		B.SetPriority(player,0,0,"knuckles_glide",1,2,"slide")
 	elseif player.actionstate == state_dodgeroll then
-		B.SetPriority(player,0,1,nil,0,1,"dodge roll")
+		B.SetPriority(player,1,1,nil,1,1,"dodge roll")
 	end
 end
 
@@ -481,7 +492,8 @@ B.Fang_SlideJump = function(player)
 
 	if skin and skin.special and skin.special ~= B.Action.Slide then return end
 	if player.actionstate ~= 2 then return end
-	if not P_IsObjectOnGround(mo) then return end
+	if player.lockjumpframe then return end
+//	if not P_IsObjectOnGround(mo) then return end
 
 	P_DoJump(player)
 	player.mo.state = S_PLAY_ROLL

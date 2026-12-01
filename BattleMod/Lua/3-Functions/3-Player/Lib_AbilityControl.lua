@@ -36,7 +36,7 @@ B.TailsCatchPlayer = function(player1,player2)
 	end
 	
 	--Apply gates
-	if tails.panim ~= PA_ABILITY
+	if (tails.charability == CA_FLY and tails.panim ~= PA_ABILITY)
 		or not(tails.pflags&PF_CANCARRY)
 		or zdist > FixedDiv(passenger.mo.height,passenger.mo.scale)/2
 	-- 	or passenger.carried_time < 15
@@ -63,12 +63,7 @@ B.glide = function(player)
 				P_SetObjectMomZ(mo, FRACUNIT * -1/2, true)
 			end
 		end
-		--Angle adjustment
-		if (mo.state == S_PLAY_SWIM) then
-			B.legacykill(player, 1)
-		elseif B.GetSkinVarsFlags(player)&SKINVARS_GLIDESTRAFE then
-			player.drawangle = player.mo.angle
-		end
+		B.legacykill(player, 2)
 	end
 end
 
@@ -78,20 +73,26 @@ B.pogo = function(player)
 	if player.pflags & PF_BOUNCING then
 	    --Handling
 	    player.thrustfactor = skins[player.mo.skin].thrustfactor+2
+		player.powers[pw_strong] = $|STR_BOUNCE|STR_SPRING
 		if not (player.pflags & PF_JUMPDOWN) then
 			if (mo.momz*P_MobjFlip(mo)) > 0 then mo.momz = $/2 end
 			P_ResetPlayer(player)
 			if P_IsObjectOnGround(mo) then
 				mo.state = S_PLAY_WALK
-			//elseif (player.charflags & SF_MULTIABILITY) then
-			//	player.pflags = $ | P_GetJumpFlags(player)
-			//	mo.state = S_PLAY_JUMP
+			elseif (player.charflags & SF_MULTIABILITY) then
+				player.pflags = $ | P_GetJumpFlags(player)
+				mo.state = S_PLAY_FALL
 			else
-			//	player.pflags = $ | PF_THOKKED
+				player.pflags = $ | PF_THOKKED
 				mo.state = S_PLAY_FALL
 		    end
 		end
+		if (mo.eflags&MFE_SPRUNG) then
+			mo.state = S_PLAY_BOUNCE_LANDING
+			S_StartSound(mo, sfx_boingf)
+		end
 	else
+		player.powers[pw_strong] = $&~(STR_BOUNCE|STR_SPRING)
 		player.thrustfactor = skins[player.mo.skin].thrustfactor
 	end
 end
@@ -109,14 +110,14 @@ B.legacykill = function(player, time)
 
 	if time then
 		player.waslegacy = time
-	end
-	if player.waslegacy then
-		player.pflags = $ | PF_DIRECTIONCHAR
-		player.waslegacy = max(1,$-1)
-	end
-	if player.waslegacy and player.waslegacy==1 and not time then
-		player.waslegacy = nil
-		player.pflags = $ & ~PF_DIRECTIONCHAR
+	elseif player.waslegacy then
+		player.waslegacy = max(0,$-1)
+		if player.waslegacy == 0 then
+			player.waslegacy = nil
+			player.pflags = $ & ~PF_DIRECTIONCHAR
+		else
+			player.pflags = $ | PF_DIRECTIONCHAR
+		end
 	end
 end
 
@@ -125,14 +126,14 @@ B.analogkill = function(player, time)
 
 	if time then
 		player.wasanalog = time
-	end
-	if player.wasanalog then
-		player.pflags = $ & ~PF_ANALOGMODE
-		player.wasanalog = max(1,$-1)
-	end
-	if player.wasanalog and player.wasanalog==1 and not time then
-		player.wasanalog = nil
-		player.pflags = $ | PF_ANALOGMODE
+	elseif player.wasanalog then
+		player.wasanalog = max(0,$-1)
+		if player.wasanalog == 0 then
+			player.wasanalog = nil
+			player.pflags = $ | PF_ANALOGMODE
+		else
+			player.pflags = $ & ~PF_ANALOGMODE
+		end
 	end
 end
 
@@ -417,22 +418,6 @@ B.tailsthrow = function(player)
 	end
 end
 
-B.sneakertrail = function(player)
-	if player.powers[pw_sneakers] and player.mo and player.speed > 30*player.mo.scale and leveltime%3 then
-		local speedtrail = P_SpawnGhostMobj(player.mo)
-		if speedtrail.tracer then
-			speedtrail.tracer.colorized = true
-			speedtrail.tracer.color = player.mo.color
-			speedtrail.tracer.fuse = 3
-			speedtrail.tracer.blendmode = AST_ADD
-		end
-		speedtrail.colorized = true
-		speedtrail.color = player.mo.color
-		speedtrail.fuse = 3
-		speedtrail.blendmode = AST_ADD
-    end
-end
-
 B.invinciblespark = function(player)
 	local mo = player.mo
 	if not(mo and mo.valid) then
@@ -441,6 +426,7 @@ B.invinciblespark = function(player)
 	if player.powers[pw_invulnerability] then
 		if player.invbarrier and player.invbarrier.valid then
 			P_MoveOrigin(player.invbarrier, mo.x, mo.y, (P_MobjFlip(mo) and mo.z+mo.height/2) or mo.z-mo.height/2)
+			player.invbarrier.fuse = 2
 		else
 			player.invbarrier = P_SpawnMobjFromMobj(mo, 0,0,20*mo.scale, MT_INVINCIBLE_LIGHT)
 			player.invbarrier.frame = ($ & ~FF_TRANSMASK) | FF_TRANS80
@@ -465,20 +451,6 @@ B.invinciblespark = function(player)
 	end
 end
 
-B.semisuper = function(player)
-	local mo = player.mo
-	if not(mo and mo.valid) then
-		return
-	end
-	
-	if player.powers[pw_sneakers] and player.powers[pw_invulnerability] and S[player.skinvars].supersprites then
-		mo.semisuper = true
-		mo.eflags = $|MFE_FORCESUPER
-	elseif mo.semisuper then
-		mo.eflags = $ &~ MFE_FORCESUPER
-		mo.semisuper = false
-	end
-end
 
 B.CharAbilityControl = function(player)
 	B.ArmaCharge(player)
@@ -492,9 +464,7 @@ B.CharAbilityControl = function(player)
 	B.exhaust(player)
 	B.flashingnerf(player)
 	B.tailsthrow(player)
-	B.sneakertrail(player)
 	B.invinciblespark(player)
-	B.semisuper(player)
 end
 
 B.MidAirAbilityAllowed = function(player)
@@ -519,4 +489,5 @@ B.StunBreakAllowed = function(player)
 	local tumblebreak = (player.tumble and not player.tumble_nostunbreak)
 	return (hurtbreak or tumblebreak)
 end
+
 

@@ -31,6 +31,7 @@ B.AirDodge = function(player)
 		and not player.actionstate
 		and not player.climbing
 		and not player.armachargeup
+		and not player.powers[pw_tailsfly]
 		and not player.isjettysyn
 		and not player.revenge
 		and not player.powers[pw_nocontrol]
@@ -38,10 +39,16 @@ B.AirDodge = function(player)
 		and not P_IsObjectOnGround(mo)
 		and not mo.temproll
 		
-		local angle = B.GetInputAngle(player)
+		local dodgecam = player.battleconfig_dodgecamera
+		local deadzone = (R_PointToDist2(0, 0, player.cmd.forwardmove, player.cmd.sidemove) <= 10)
+		local automatic = (player.pflags & PF_ANALOGMODE)
+
+		local angle = mo.angle
+
+		local angle = player.thinkmoveangle
 		
-		if player.battleconfig_dodgecamera or (R_PointToDist2(0, 0, player.cmd.forwardmove, player.cmd.sidemove) <= 10)
-			angle = mo.angle
+		if (dodgecam or deadzone) and ((automatic and player.airdodge) or not(automatic)) then
+			angle = player.mo.angle
 		end
 		
 		player.airdodge_speedreset = true
@@ -86,6 +93,7 @@ B.AirDodge = function(player)
 		local dodge_momz_real = dodge_momz*mo.scale/B.WaterFactor(mo)
 		local dodge_thrust_real = mo.scale*dodge_thrust
 		if player.gotflagdebuff
+			player.safedodge = -1
 			dodge_thrust_real = $ * 3/4
 			dodge_momz_real = $ / 2
 		end

@@ -88,7 +88,7 @@ B.Guard = function(player,buttonpressed)
 		player.guardbuffer = $-1
 	end
 	if player.guard != 0 and (player.followmobj) then
-		P_SetMobjStateNF(player.followmobj,S_NULL)
+		player.hidefollowmobj = max($, 2)
 	end
 	local guardframe
 	if B.SkinVars[player.skinvars].guard_frame != nil then
@@ -224,7 +224,7 @@ G.Parry = function(target, inflictor, source, damage, damagetype)
 		end
 		//Affect attacker
 		if inflictor.player
-			if inflictor.player.powers[pw_invulnerability]
+			if inflictor.player.powers[pw_invulnerability] and not(inflictor.battle_super)
 				inflictor.player.powers[pw_invulnerability] = 0
 				P_RestoreMusic(inflictor.player)
 			end

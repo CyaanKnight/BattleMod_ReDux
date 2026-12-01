@@ -46,8 +46,8 @@ B.Priority_Ability = function(player)
 	local spinjump = (pflags&PF_JUMPED and not(pflags&PF_NOJUMPDAMAGE))
 	local spinning = pflags&PF_SPINNING
 	
-	local super = (player.powers[pw_super])
 	local invstar = (player.powers[pw_invulnerability])
+	local super = (player.powers[pw_super]) or (invstar and player.mo.battle_super)
 	local homing = (player.homing)
 	local bubble = (shield==SH_BUBBLEWRAP)
 	local flame = (shield==SH_FLAMEAURA)
@@ -55,7 +55,8 @@ B.Priority_Ability = function(player)
 	local attr = (shield==SH_ATTRACT)
 	
 	local sonicthokked = (abil1 == CA_THOK and thokked)
-	local sonichopped = (player.mo.hummingtop_state == 2)
+	local sonichopped = (player.mo.state == S_SONIC_HUMMINGTOP)
+	local instashield = ((player.mo.sonic_instashield) and true) or false
 	local knuckles = (abil1 == CA_GLIDEANDCLIMB)
 	local flying = (abil1 ==CA_FLY and player.panim == PA_ABILITY)
 	local gliding = pflags&PF_GLIDING
@@ -96,6 +97,9 @@ B.Priority_Ability = function(player)
 		if sonichopped then
 			B.SetPriority(player,1,0,"amy_twirl",1,1,"humming top")
 		end
+		if instashield then
+			B.SetPriority(player,1,2,nil,1,2,"insta-shield")
+		end
 		//Tails
 		if flying then
 			B.SetPriority(player,0,0,"tails_fly",2,2,"tail spin")
@@ -125,8 +129,7 @@ B.Priority_Ability = function(player)
 		end
 		//Fang
 		if tailbounce then
-			player.powers[pw_strong] = STR_BOUNCE
-			B.SetPriority(player,0,0,"fang_tailbounce",2,3,"tail bounce")
+			B.SetPriority(player,0,0,"fang_tailbounce",1,1,"tail bounce")
 		end
 		//Metal
 		if dashing then
