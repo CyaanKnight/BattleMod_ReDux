@@ -73,10 +73,6 @@ end
 CBW_Battle.UseIntIcons = true
 
 B.CustomIntermissionIcons = function(v)
-    if not(CBW_Battle.UseIntIcons) then
-        return
-    end
-
     if gametype == GT_BATTLECTF or gametype == GT_CTF then
         B.CustomIntermissionFlags(v)
     else
@@ -84,4 +80,10 @@ B.CustomIntermissionIcons = function(v)
     end
 end
 
-hud.add(B.CustomIntermissionIcons, "intermission")
+hud.add(function(v)
+    if not(CBW_Battle.UseIntIcons) then
+        return
+    end
+
+    B.CustomIntermissionIcons(v)
+end, "intermission")
