@@ -80,11 +80,7 @@ LevelSelect = 1
 Lua.BattleItems_LocalRate = 10
 Lua.BattleItems_GlobalRate = 10
 Lua.AltMusic = SGCMUL
-Lua.redteam_flagsprite = SPR_TAILSFLAG
-Lua.redteam_flagcolor = SKINCOLOR_ORANGE
-Lua.redteam_skincolor = SKINCOLOR_ORANGE
-Lua.redteam_flagname = ORANGE THING
- 
+Lua.teamcolors_matchups = sonic|tails
 
 Level B0
 LevelName = Grass Court
