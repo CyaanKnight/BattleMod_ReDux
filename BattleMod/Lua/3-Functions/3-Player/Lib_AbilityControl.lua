@@ -427,6 +427,7 @@ B.invinciblespark = function(player)
 			player.invbarrier.fuse = 2
 		else
 			player.invbarrier = P_SpawnMobjFromMobj(mo, 0,0,20*mo.scale, MT_INVINCIBLE_LIGHT)
+			player.invbarrier.fuse = 2
 			player.invbarrier.frame = ($ & ~FF_TRANSMASK) | FF_TRANS80
 			player.invbarrier.blendmode = AST_ADD
 			player.invbarrier.target = mo
@@ -448,7 +449,6 @@ B.invinciblespark = function(player)
 		end
 	end
 end
-
 
 B.CharAbilityControl = function(player)
 	B.ArmaCharge(player)
