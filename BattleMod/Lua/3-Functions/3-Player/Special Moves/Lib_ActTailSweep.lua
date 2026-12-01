@@ -4,7 +4,7 @@ local state_dash = 2
 local state_charging = 3
 local state_didthrow = 4
 local cooldown_sweep = TICRATE*2
-local cooldown_grab = TICRATE*3/2
+local cooldown_grab = TICRATE*4/3
 local cooldown_throw = cooldown_sweep
 local cooldown_cancel = TICRATE*2/3 --0.66s
 local cooldown_spinswipe = TICRATE * 2
@@ -145,7 +145,7 @@ end
 
 local uncolorize = B.Uncolorize
 
-B.CarryStun = function(otherplayer, strugglerings, struggletime, noshake, nostunbreak, nopain)
+B.CarryStun = function(otherplayer, strugglerings, struggletime, noshake, nostunbreak, nopain, noauto)
 	//gameplay
 	strugglerings = $ or 5
 	struggletime = $ or TICRATE/3 -- player can only struggle again after this time is over
@@ -164,12 +164,12 @@ B.CarryStun = function(otherplayer, strugglerings, struggletime, noshake, nostun
 	local struggled = (tapped or held) and not(otherplayer.powers[pw_nocontrol])
 	if struggled then
 		S_StartSound(otherplayer.mo, sfx_s3kd7s)
-		otherplayer.customstunbreakcost = max(0,$-strugglerings)
-		if not (otherplayer.customstunbreakcost) then
+		if (otherplayer.rings >= otherplayer.customstunbreakcost) and not noauto then
 			otherplayer.canstunbreak = 2
 			B.StunBreak(otherplayer, true)
 			return
 		end
+		otherplayer.customstunbreakcost = max(0,$-strugglerings)
 		otherplayer.powers[pw_nocontrol] = max($,struggletime)
 		otherplayer.canstunbreak = 0
 		B.ApplyHitstun(otherplayer.mo, otherplayer.powers[pw_nocontrol])
