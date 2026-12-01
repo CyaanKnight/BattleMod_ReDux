@@ -512,6 +512,18 @@ function B.MapHasTeamInfo(mapnum)
 		return false
 	end
 
+	local matchups_string = header["teamcolors_matchups"]
+
+	if matchups_string then
+		return true
+	end
+
+	local flipstring = header["teamcolors_teamflip"]
+
+	if flipstring then
+		return true
+	end 
+
 	for ctfteam = 1, 2 do
 		for name = 1, 2 do
 			local prefix = teams[ctfteam][name]
@@ -531,6 +543,25 @@ function B.MapHasTeamInfo(mapnum)
 	return false
 end
 
+-- https://gist.github.com/akornatskyy/63100a3e6a971fd13456b6db104fb65b
+local function split_with_comma(str)
+  local fields = {}
+  for field in str:gmatch('([^,]+)') do
+    fields[#fields+1] = field
+  end
+  return fields
+end
+
+local function split_with_bar(str)
+  local fields = {}
+  for field in str:gmatch('([^|]+)') do
+    fields[#fields+1] = field
+  end
+  return fields
+end
+
+
+
 function B.SetMapTeams(mapnum)
 	
 	local header = (pcall(do return mapheaderinfo[mapnum] end) and mapheaderinfo[mapnum]) or nil
@@ -539,8 +570,41 @@ function B.SetMapTeams(mapnum)
 		return false
 	end
 
-	local char1 = nil
-	local char2 = nil
+	local matchups_string = header["teamcolors_matchups"]
+
+	-- True by default
+	local flip = (not((header["teamcolors_teamflip"] == "false") or (header["teamcolors_teamflip"] == "off")) and true) or false
+
+	if (gametype == GT_BATTLECTF) or (gametype == GT_CTF) then
+		-- False by default
+		flip = ((header["teamcolors_teamflip"] == "true") or (header["teamcolors_teamflip"] == "on") and true) or false
+	end
+
+	if matchups_string then
+		matchups_string = $:lower()
+
+		-- {"sonic|tails", "sonic|knuckles"}
+		local matchups_stringlist = split_with_comma(matchups_string)
+
+		local matchup_list = {}
+
+		for i = 1, #matchups_stringlist do
+			local matchup_string = matchups_stringlist[i]
+
+			local char_list = split_with_bar(matchup_string)
+
+			table.insert(matchup_list, {char_list[1]:lower(), char_list[2]:lower(), not(flip)})
+		end
+
+
+		local selected_matchup = matchup_list[P_RandomRange(1, #matchup_list)]
+
+		B.SetMatchup(B.GetMatchup(selected_matchup[1], selected_matchup[2]), selected_matchup[3])
+
+		return
+	end
+
+
 
 	for ctfteam = 1, 2 do
 		for name = 1, 2 do
@@ -604,6 +668,18 @@ function B.SetMapTeams(mapnum)
 
 				B.SetTeamInfoVar(ctfteam, field, value)
 			end
+		end
+	end
+
+	if flip then
+		if P_RandomRange(0,1) then
+
+			dprint("flippy")
+			local right = B.GetTeamInfo(1)
+			local left = B.GetTeamInfo(2)
+
+			B.RightTeam_Info = left
+			B.LeftTeam_Info = right
 		end
 	end
 end
