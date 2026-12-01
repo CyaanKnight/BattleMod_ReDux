@@ -22,9 +22,11 @@ B.CustomIntermissionEmblems = function(v)
 
     local left_flag = v.getSpritePatch(B.GetFlagSprite(2), 4)
     local left_color = v.getColormap(0, B.GetFlagColor(2))
+    local left_iconcolor = v.getColormap(0, B.GetIconColor(2))
 
     local right_flag = v.getSpritePatch(B.GetFlagSprite(1), 5)
     local right_color = v.getColormap(0, B.GetFlagColor(1))
+    local right_iconcolor = v.getColormap(0, B.GetIconColor(1))
 
     local border = "TEAM_"
 
@@ -65,8 +67,8 @@ B.CustomIntermissionEmblems = function(v)
     v.drawScaled(FU*192 - FixedDiv(FU*right_flag.width, FU*4)+(xoffset_border*FU), FU*2+(yoffset_border*FU), icon_scale, frame, 0, right_color)
 
     -- Emblems
-    v.drawScaled(FU*128 - FixedDiv(FU*left_flag.width, FU*4)+(xoffset*FU), FU*2+(yoffset*FU), flag_scale, left_flag, 0, left_color)
-    v.drawScaled(FU*192 - FixedDiv(FU*right_flag.width, FU*4)+(xoffset*FU), FU*2+(yoffset*FU), flag_scale, right_flag, 0, right_color)
+    v.drawScaled(FU*128 - FixedDiv(FU*left_flag.width, FU*4)+(xoffset*FU), FU*2+(yoffset*FU), flag_scale, left_flag, 0, left_iconcolor)
+    v.drawScaled(FU*192 - FixedDiv(FU*right_flag.width, FU*4)+(xoffset*FU), FU*2+(yoffset*FU), flag_scale, right_flag, 0, right_iconcolor)
 
 end
 
