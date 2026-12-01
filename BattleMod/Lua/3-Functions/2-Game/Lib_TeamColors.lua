@@ -580,6 +580,8 @@ function B.SetMapTeams(mapnum)
 		flip = ((header["teamcolors_teamflip"] == "true") or (header["teamcolors_teamflip"] == "on") and true) or false
 	end
 
+
+	local matched_up = false
 	if matchups_string then
 		matchups_string = $:lower()
 
@@ -600,8 +602,7 @@ function B.SetMapTeams(mapnum)
 		local selected_matchup = matchup_list[P_RandomRange(1, #matchup_list)]
 
 		B.SetMatchup(B.GetMatchup(selected_matchup[1], selected_matchup[2]), selected_matchup[3])
-
-		return
+		matched_up = true
 	end
 
 
@@ -671,7 +672,7 @@ function B.SetMapTeams(mapnum)
 		end
 	end
 
-	if flip then
+	if flip and not(matched_up) then
 		if P_RandomRange(0,1) then
 
 			dprint("flippy")
