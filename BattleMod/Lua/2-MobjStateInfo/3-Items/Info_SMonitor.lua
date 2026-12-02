@@ -12,7 +12,9 @@ freeslot(
     "S_SUPER_BOX",
     "S_SUPER_GOLDBOX",
     "S_SUPER_ICON1",
-    "S_SUPER_ICON2"
+    "S_SUPER_ICON2",
+
+    "sfx_smoam"
 )
 
 function A_DoSuperOn(actor)
@@ -121,14 +123,75 @@ local replace_goldbox = {
     MT_INVULN_GOLDBOX
 }
 
+local super_boxes = {
+    MT_SUPER_BOX,
+    MT_SUPER_GOLDBOX
+}
+
+local spawnsound = sfx_cdfm31
+
+sfxinfo[sfx_smoam].caption = "\x82".."S Monitor".."\x80"
+
 for k, v in ipairs(replace_box) do
     addHook("MobjSpawn", function(mo)
+        S_StartSound(mo, spawnsound)
         mo.type = MT_SUPER_BOX
+        mo.spawnsound = true
     end, v)
 end
 
 for k, v in ipairs(replace_goldbox) do
     addHook("MobjSpawn", function(mo)
+        S_StartSound(mo, spawnsound)
         mo.type = MT_SUPER_GOLDBOX
+        mo.spawnsound = true
     end, v)
+end
+
+--S Monitor Spark
+B.SMonitorSpark = function(mo)
+	if not(mo and mo.valid) then
+		return
+	end
+
+    if mo.state == mobjinfo[mo.type].deathstate then
+        return
+    end
+
+    if not(mo.spawnsound) then
+        S_StartSound(mo, spawnsound)
+        mo.spawnsound = true
+    end
+
+    if not S_SoundPlaying(mo, sfx_smoam) then
+        S_StartSoundAtVolume(mo, sfx_smoam, 145)
+    end
+
+	if mo.invbarrier and mo.invbarrier.valid then
+		P_MoveOrigin(mo.invbarrier, mo.x, mo.y, (P_MobjFlip(mo) and mo.z+mo.height/2) or mo.z-mo.height/2)
+        if (leveltime % (TICRATE/7) == 0) then
+            P_SpawnMobjFromMobj(mo, 0,0,0, MT_IVSP)
+        end
+		mo.invbarrier.fuse = 2
+	else
+		mo.invbarrier = P_SpawnMobjFromMobj(mo, 0,0,20*mo.scale, MT_INVINCIBLE_LIGHT)
+        mo.invbarrier.fuse = 2
+		mo.invbarrier.frame = ($ & ~FF_TRANSMASK) | FF_TRANS80
+		mo.invbarrier.blendmode = AST_ADD
+		mo.invbarrier.target = mo
+		mo.invbarrier.scale = mo.scale-(mo.scale/4)
+		mo.invbarrier.colorized = true
+		mo.invbarrier.color = SKINCOLOR_BONE
+	end
+end
+
+
+for k, v in ipairs(super_boxes) do
+    addHook("MobjSpawn", function(mo)
+        if mo and mo.valid then
+            S_StartSound(mo, spawnsound)
+        end
+    end, v)
+    
+    addHook("MobjThinker", B.SMonitorSpark, v)
 end
