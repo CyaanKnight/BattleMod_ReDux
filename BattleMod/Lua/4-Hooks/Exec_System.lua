@@ -17,7 +17,6 @@ addHook("MapChange",function(map)
 	for player in players.iterate
 		player.revenge = false
 		player.preservescore = 0
-        COM_BufInsertText(plr, "cechoflags 0") -- Reset cecho flags
         --// rev: reset these variables.
         player.ingametime = 0
         player.caps = 0
