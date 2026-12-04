@@ -144,6 +144,10 @@ function B.BattleSuper_ThinkFrame(player)
             end
         end
 
+        if (mo.battle_superstate == SS_TRNS) or (mo.battle_superstate == SS_MID) then
+            player.powers[pw_nocontrol] = max($, 2)
+        end
+
         -- If we're not in transformation frames
         if not(transform_frames)
             mo.battle_superstate = SS_SUPER
@@ -153,6 +157,7 @@ function B.BattleSuper_ThinkFrame(player)
         end
 
         if (mo.battle_superstate == SS_MID) or (mo.battle_superstate == SS_SUPER) then
+            
 
             P_PlayerFlagBurst(player)
 

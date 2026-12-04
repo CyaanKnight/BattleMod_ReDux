@@ -9,6 +9,7 @@ B.GuardControl = function(player)
 	or player.iseggrobo
 	or player.isjettysyn
 	or (player.tumble and player.tumble_nostunbreak)
+	or (player.mo and player.mo.valid and (player.mo.battle_superstate == SS_TRNS) or (player.mo.battle_superstate == SS_MID))
 		player.canguard = false
 	return end
 
