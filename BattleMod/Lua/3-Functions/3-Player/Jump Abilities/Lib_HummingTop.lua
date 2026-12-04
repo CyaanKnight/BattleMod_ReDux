@@ -840,7 +840,7 @@ end
 function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,thrust,thrust2,collisiontype)
 	if plr[n1] and mo[n1] and mo[n1].valid and (mo[n1].hummingtop_marker~=nil) then
 		local beyblade = mo[n1].hummingtop_marker.beyblade
-		local bumpspeed = FixedDiv(5*mo[n1].scale, weight[n2])
+		local bumpspeed = FixedDiv(4*mo[n1].scale, weight[n2])
 		local beyblade_post = false
 		mo[n1].hummingtop_marker = nil
 
@@ -850,10 +850,22 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 		local clash = (hurt == 2)
 		local fail  = (hurt == -1)
 
+		local shove = false
+
 
 		--Thrust sonic away
 		P_InstaThrust(mo[n1], angle[n1], (mo[n1].scale*10) / B.WaterFactor(mo[n1]))
 		B.ZLaunch(mo[n1], 7 * mo[n1].scale, false)
+
+		if (hurt != 1 and n1 == 1) or (hurt != -1 and n1 == 2) then
+			if (atk[n2] > 1 or def[n2] > 1) and plr[n2] then
+
+			else
+				--Shove
+				shove = true
+			end
+		end
+
 		if hit or fail then
 			DoWallBounce(mo[n1], plr[n1], angle[n2], 0, nil, nil, true)
 			mo[n1].recurl_actionable = true
@@ -863,6 +875,7 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 			mo[n1].recoilangle = nil
 			plr[n1].powers[pw_nocontrol] = 0
 			P_InstaThrust(mo[n2], angle[n2], bumpspeed)
+			mo[n2].momz = mo[n1].momz
 		elseif bump then
 			if (plr[n2]) and not(beyblade) then
 				cancelHummingTop(plr[n1], false, plr[n1].gotflagdebuff)
@@ -870,9 +883,10 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 				mo[n1].recurl_actionable = nil
 				mo[n1].air_recoilanim_override = nil
 				P_InstaThrust(mo[n2], angle[n2], bumpspeed)
-				B.DoPlayerShove(plr[n2], mo[n1], mo[n1], 5, nil)
+				mo[n2].momz = mo[n1].momz
 			else
 				P_InstaThrust(mo[n2], angle[n2], bumpspeed)
+				mo[n2].momz = mo[n1].momz
 				mo[n1].hummingtop_hit = true
 				mo[n1].recurl_actionable = true
 				mo[n1].air_recoilanim_override = true
@@ -916,6 +930,10 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 
 		if not(beyblade or beyblade_post) then
 			plr[n1].exhaustmeter = max(0, $-exhaust_chunk)
+		end
+
+		if shove then
+			B.DoPlayerShove(plr[n2], mo[n1], mo[n1], 10, nil, sfx_s3kaa)
 		end
 		return
 	end
