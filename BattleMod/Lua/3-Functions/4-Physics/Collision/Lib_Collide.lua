@@ -160,6 +160,10 @@ B.DoPlayerCollisionDamage = function(smo,tmo)
 	end
 	local ssrc = smo
 	local tsrc = tmo
+
+	local sHasAttract = (smo.player and (smo.player.powers[pw_shield] & SH_NOSTACK == SH_ATTRACT)) or nil
+	local tHasAttract = (tmo.player and (tmo.player.powers[pw_shield] & SH_NOSTACK == SH_ATTRACT)) or nil
+
 	if not(smo.player) then ssrc = smo.target end
 	if not(tmo.player) then tsrc = tmo.target end
 	if power[s] and not(power[t] or invuln[t]) then
@@ -190,6 +194,14 @@ B.DoPlayerCollisionDamage = function(smo,tmo)
 				ret = 1
 			end
 		end
+
+		--get rid of attraction shield cooldown on successful hit
+		if sHasAttract and ret == 1 then
+			smo.homingsh_cooldown = 0
+		elseif tHasAttract and ret == -1 then
+			tmo.homingsh_cooldown = 0
+		end
+
 		return ret
 	end
 	return 0
