@@ -160,6 +160,14 @@ function B.AddTeamChar(name, info)
     dprint("Added TeamChar '"..name.."'")
 end
 
+function B.ValidTeamChar(char)
+	if B.TeamChars[char] then
+		return true
+	else
+		return false
+	end
+end
+
 function B.AddTeamMatchup(char1, char2, overrides, hidden, noflip)
     assert(char1 and B.TeamChars[char1], "char1 must already be added!")
     assert(char2 and B.TeamChars[char2], "char2 must already be added!")
@@ -595,11 +603,23 @@ function B.SetMapTeams(mapnum)
 
 			local char_list = split_with_bar(matchup_string)
 
+			if not(B.ValidTeamChar(char_list[1]:lower()) and B.ValidTeamChar(char_list[2]:lower())) then
+				continue
+			end
+
 			table.insert(matchup_list, {char_list[1]:lower(), char_list[2]:lower(), not(flip)})
+		end
+		
+		local selected_matchup
+
+		if not(#matchup_list or matchup_list) then
+			selected_matchup = {"sonic", "knuckles", true}
+		else
+			selected_matchup = matchup_list[P_RandomRange(1, #matchup_list)]
 		end
 
 
-		local selected_matchup = matchup_list[P_RandomRange(1, #matchup_list)]
+		
 
 		B.SetMatchup(B.GetMatchup(selected_matchup[1], selected_matchup[2]), selected_matchup[3])
 		matched_up = true
