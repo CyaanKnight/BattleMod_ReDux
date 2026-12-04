@@ -563,9 +563,7 @@ B.Action.TailSwipe = function(mo,doaction)
 				otherplayer.actioncooldown = max($,2*TICRATE)
 				B.PlayerCreditPusher(otherplayer,player)
 				if otherplayer.customstunbreakcost == nil then
-					otherplayer.customstunbreakcost = max_grab_stunbreak_cost 
-				else
-					otherplayer.customstunbreakcost = min($+15,max_grab_stunbreak_cost)
+					otherplayer.customstunbreakcost = max_grab_stunbreak_cost
 				end
 				otherplayer.powers[pw_nocontrol] = max($, throw_enemystuntime)
 			else

@@ -66,11 +66,18 @@ B.DoStunBreak = function(player, cost)
 	local knuckle_busted = (mo and mo.valid and mo.tracer and mo.tracer.valid and mo.tracer.player and mo.tracer.player.kgrab and mo.tracer.player.kgrab.valid and mo.tracer.player.kgrab == mo)
 
 	//Troll tails players
-	if player.powers[pw_carry] == CR_PLAYER and player.mo.tracer and player.mo.tracer.player then
+	if player.powers[pw_carry] == CR_PLAYER and mo.tracer and mo.tracer.player then
 		local tails = player.mo.tracer
+		tails.pushtics = 1
+		tails.pushed = mo
+		tails.pushed_last = mo
+		mo.pushtics = 1
+		mo.pushed = tails
+		mo.pushed_last = tails
 		player.mo.tracer = nil
 		player.powers[pw_carry] = 0
-		P_SetObjectMomZ(tails, mo.scale*10)
+		local x, y, z = mo.x, mo.y, mo.z
+		P_SetObjectMomZ(tails, -mo.scale*10)
 		B.DoPlayerTumble(tails.player, 45, mo.angle, mo.scale*3, true, true) --prevent stunbreak
 	end
 	if knuckle_busted then
