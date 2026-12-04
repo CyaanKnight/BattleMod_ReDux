@@ -14,6 +14,20 @@ B.teamSound = function(source, player, soundteam, soundenemy, vol, selfisenemy)
 	end
 end
 
+B.AttractCooldown = function(player)
+	if player.mo.homingsh_cooldown == nil then
+		return
+	end
+	
+	if not player.homing then
+		player.mo.homingsh_cooldown = $ - 1
+		if player.mo.homingsh_cooldown < 0 then
+			player.mo.homingsh_cooldown = nil
+			return
+		end
+	end
+end
+
 B.ArmaCharge = function(player)
 	if not player.valid or not player.mo or not player.mo.valid or not player.armachargeup then
 		player.armachargeup = nil
@@ -122,6 +136,12 @@ local ForceStop = function(player)
 	player.pflags = $|PF_THOKKED|PF_SHIELDABILITY
 end
 local AttractionShot = function(player)
+	if player.mo.homingsh_cooldown then
+		return
+	end
+	
+	player.mo.homingsh_cooldown = 3*TICRATE
+	
 	local mo = player.mo
 	local lockonshield = P_LookForEnemies(player, false, false)
 	mo.tracer = lockonshield
