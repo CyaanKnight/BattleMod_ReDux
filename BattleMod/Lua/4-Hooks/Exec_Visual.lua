@@ -81,6 +81,34 @@ local colorsh2 = function(mo)
 	B.OverlayHide(mo,mo.target)
 end
 
+--not sure where to put this
+--attraction shield color tweaks
+local attractShieldColor = function(mo)
+
+	local target = mo.target
+	if target and target.valid and not target.player and target.target and target.target.player
+		target = target.target
+	end
+	
+	local pmo = target
+	local p = target.player
+	
+	if pmo.homingsh_cooldown == nil then
+		return
+	end
+	
+	if pmo.homingsh_cooldown > 0 and not p.homing then
+		mo.color = SKINCOLOR_GREY
+		mo.colorized = true
+		return
+	else
+		mo.colorized = false
+		mo.color = SKINCOLOR_NONE
+	end
+end
+
+addHook("MobjThinker", attractShieldColor, MT_ATTRACT_ORB)
+
 B.RestoreTailsFollowMobj = function(p, mobj) -- cry
 	local pmo = p.mo
 	if not (p and pmo and pmo.skin == "tails") then return end

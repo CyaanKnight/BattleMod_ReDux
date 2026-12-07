@@ -451,6 +451,7 @@ B.invinciblespark = function(player)
 end
 
 B.CharAbilityControl = function(player)
+	B.AttractCooldown(player)
 	B.ArmaCharge(player)
 	B.glide(player)
 	B.homingthok(player)
