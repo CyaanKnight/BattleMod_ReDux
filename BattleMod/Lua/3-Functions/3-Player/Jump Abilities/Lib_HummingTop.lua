@@ -933,7 +933,7 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 		end
 
 		if shove then
-			B.DoPlayerShove(plr[n2], mo[n1], mo[n1], 10, nil, sfx_s3kaa)
+			B.DoPlayerShove(plr[n2], mo[n1], mo[n1], 5, nil, sfx_s3kaa)
 		end
 		return
 	end
