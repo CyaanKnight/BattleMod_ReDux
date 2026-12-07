@@ -932,9 +932,9 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 			plr[n1].exhaustmeter = max(0, $-exhaust_chunk)
 		end
 
-		if shove then
-			B.DoPlayerShove(plr[n2], mo[n1], mo[n1], 5, nil, sfx_s3kaa)
-		end
+		-- if shove then
+		-- 	B.DoPlayerShove(plr[n2], mo[n1], mo[n1], 5, nil, sfx_s3kaa)
+		-- end
 		return
 	end
 end
