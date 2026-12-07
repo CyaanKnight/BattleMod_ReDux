@@ -110,7 +110,6 @@ M("silver", "amy")
 
 -- Sonic Frontiers
 M("sonic", "sage")
-M("knuckles", "sage")
 M("tails", "sage")
 M("amy", "sage")
 

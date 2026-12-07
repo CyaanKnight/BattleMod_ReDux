@@ -20,15 +20,11 @@ addHook("MobjRemoved", F.FlagRemoved, FAKEFLAG_B)
 
 addHook("MobjSpawn", function(mo)
 	--The flag is spawned before score is updated, which is our only way of hooking onto flag capture for right now
-	--This will disable cecho when the flag spawns
-	--COM_BufInsertText(consoleplayer, "cecho ")
 	F.FlagSkin(mo)
 	mo.type = FAKEFLAG_R
 end, REALFLAG_R)
 addHook("MobjSpawn", function(mo)
 	--The flag is spawned before score is updated, which is our only way of hooking onto flag capture for right now
-	--This will disable cecho when the flag spawns
-	--COM_BufInsertText(consoleplayer, "cecho ")
 	F.FlagSkin(mo)
 	mo.type = FAKEFLAG_B
 end, REALFLAG_B)

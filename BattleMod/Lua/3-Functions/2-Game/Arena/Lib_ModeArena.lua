@@ -263,7 +263,6 @@ A.ForceWin = function()
 				continue
 			end
 			S_StopMusic(player)
-			COM_BufInsertText(player,"cecho  ") //Override ctf messages
 			if not(extended) then continue end
 			if (player.spectator)
 			or (player.ctfteam == 1 and redscore > bluescore)

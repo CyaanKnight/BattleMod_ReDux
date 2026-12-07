@@ -69,6 +69,7 @@ function B.DoSuperOff(player)
 
     mo.renderflags = $ & ~RF_FULLBRIGHT
     mo.eflags = $ & ~MFE_FORCESUPER
+    mo.state = $
 
     --B.ResetPlayerProperties(player,(player.pflags & PF_JUMPED),(player.pflags & PF_THOKKED))
 
@@ -127,6 +128,8 @@ function B.BattleSuper_ThinkFrame(player)
                         S_StartSound(nil, sfx_s3k46, otherplayer)
                     end
                 end
+                
+                S_StartSound(nil, sfx_supert)
 
                 if (player.powers[pw_shield] & SH_NOSTACK) then
                     S_StartSound(mo, sfx_shattr)
@@ -141,6 +144,10 @@ function B.BattleSuper_ThinkFrame(player)
             end
         end
 
+        if (mo.battle_superstate == SS_TRNS) or (mo.battle_superstate == SS_MID) then
+            player.powers[pw_nocontrol] = max($, 2)
+        end
+
         -- If we're not in transformation frames
         if not(transform_frames)
             mo.battle_superstate = SS_SUPER
@@ -150,6 +157,7 @@ function B.BattleSuper_ThinkFrame(player)
         end
 
         if (mo.battle_superstate == SS_MID) or (mo.battle_superstate == SS_SUPER) then
+            
 
             P_PlayerFlagBurst(player)
 
@@ -210,22 +218,25 @@ function B.BattleSuper_PostThinkFrame(player)
                         static = false
                     end
                 else
-                    nocolor = true
+                    supercolor = player.skincolor
+                    static = true
+                    nocolor = false
                 end
             else
                 if custom_supercolor then
                     static = player.static_supercolor
                     supercolor = custom_supercolor
-                elseif skin_supercolor
+                elseif skin_supercolor then
                     static = false
                     supercolor = skin_supercolor
                 else
                     nocolor = true
                 end
             end
-
             
-            if not(nocolor) then
+            if nocolor then
+                -- do nothing???
+            else
                 if static then
                     mo.color = supercolor
                 else

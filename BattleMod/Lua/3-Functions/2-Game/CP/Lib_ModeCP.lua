@@ -694,10 +694,10 @@ CP.ActiveThinker = function(mo,floor,flip,ceil,radius,height,meter)
 			local amt = team[t]
 			CP.TeamCapAmt[t] = $+amt
 			if team[1] > team[2] then
-				mo.color = SKINCOLOR_RED
+				mo.color = B.GetTeamColor(1)
 			end
 			if team[2] > team[1] then
-				mo.color = SKINCOLOR_BLUE
+				mo.color = B.GetTeamColor(2)
 			end
 			for player in players.iterate
 				if player.capturing and not(leveltime&3) then

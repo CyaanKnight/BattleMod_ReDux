@@ -434,6 +434,10 @@ B.DoPlayerShove = function(player, inflictor, source, ringdmg, flashtics, sound)
 
 	if B.GuardTrigger(player.mo, inflictor, source, 0) then return true end
 
+	if player.powers[pw_flashing] or player.nodamage then
+		return true
+	end
+
 	if (inflictor==nil) then
 		inflictor = source
 	end
@@ -636,6 +640,11 @@ B.TestScript = function(player, ...)
 				P_AddPlayerScore(p, 100)
 			end
 			return "Score"
+		elseif switchcase == 6 then
+			player.mo.pushtics = 1
+			player.mo.pushed = player.mo
+			player.mo.pushed_last = player.mo
+			return "Pushtics"
 		end
 	end
 	-- wheres my switch case :sob: ~lu

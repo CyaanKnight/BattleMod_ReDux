@@ -158,11 +158,13 @@ B.weight = function(player)
 	local tracer = player.mo.tracer
 	if (tracer and tracer.valid and player.powers[pw_carry] == CR_PLAYER) then
 		local tails = tracer.player
+		local speedcap = 36*tracer.scale
 		if player.gotflagdebuff then
+			speedcap = $*2/3
 			local exhaustcap = (FRACUNIT*2) - (player.mo.weight/2) --200% minus 1/2 of the weight
 			tails.exhaustmeter = min($,exhaustcap)
 		end
-		if FixedHypot(tracer.momx, tracer.momy) > 24*tracer.scale then
+		if FixedHypot(tracer.momx, tracer.momy) > speedcap then
 			tracer.momx = $ * 99/(99+(w/TICRATE))
 			tracer.momy = $ * 99/(99+(w/TICRATE))
 		end
@@ -424,8 +426,10 @@ B.invinciblespark = function(player)
 	if player.powers[pw_invulnerability] then
 		if player.invbarrier and player.invbarrier.valid then
 			P_MoveOrigin(player.invbarrier, mo.x, mo.y, (P_MobjFlip(mo) and mo.z+mo.height/2) or mo.z-mo.height/2)
+			player.invbarrier.fuse = 2
 		else
 			player.invbarrier = P_SpawnMobjFromMobj(mo, 0,0,20*mo.scale, MT_INVINCIBLE_LIGHT)
+			player.invbarrier.fuse = 2
 			player.invbarrier.frame = ($ & ~FF_TRANSMASK) | FF_TRANS80
 			player.invbarrier.blendmode = AST_ADD
 			player.invbarrier.target = mo
@@ -448,8 +452,8 @@ B.invinciblespark = function(player)
 	end
 end
 
-
 B.CharAbilityControl = function(player)
+	B.AttractCooldown(player)
 	B.ArmaCharge(player)
 	B.glide(player)
 	B.homingthok(player)

@@ -1,3 +1,4 @@
+local B = CBW_Battle
 local PR = CBW_PowerCards
 
 local frequency = 6
@@ -23,7 +24,7 @@ local HoldFunc = function(mo,player)
 	//Visual
 	local smoke = DoParticle(player,P_RandomRange(1,100),MT_SMOKE)
 	if smoke and smoke.valid
-		CBW_Battle.ZLaunch(smoke,FRACUNIT*P_RandomRange(1,3),true)
+		B.ZLaunch(smoke,FRACUNIT*P_RandomRange(1,3),true)
 		smoke.colorized = true
 		if G_GametypeHasTeams()
 			smoke.color = player.skincolor
@@ -37,19 +38,20 @@ local HoldFunc = function(mo,player)
 		//Item is currently draining
 		if mo.health % frequency
 			mo.health = $-1
-		elseif CBW_Battle.PlayerButtonPressed(player, player.battleconfig_special, false, true)
+		elseif B.PlayerButtonPressed(player, player.battleconfig_special, false, true)
 		and not(player.pflags&PF_THOKKED or player.actionstate or player.powers[pw_carry])
 -- 			if player.rings
 			mo.health = $-1
 			//Fire!
-			local p = P_SPMAngle(player.mo,MT_REDRING,player.mo.angle,0)
-			if p and p.valid
-				CBW_Battle.AutoAim(player.mo,player.mo.angle,ANGLE_90,-1,false,p,FixedMul(mobjinfo[MT_REDRING].speed,p.scale),MF_ENEMY|MF_MONITOR|MF_BOSS)
-				p.blockable = 1
-				p.block_stun = 30
+			local ring = P_SPMAngle(player.mo,MT_REDRING,player.mo.angle,0)
+			if ring and ring.valid
+				P_ColorTeamMissile(ring, player)
+				B.AutoAim(player.mo,player.mo.angle,ANGLE_90,-1,false,ring,FixedMul(mobjinfo[MT_REDRING].speed,ring.scale),MF_ENEMY|MF_MONITOR|MF_BOSS)
+				ring.blockable = 1
+				ring.block_stun = 30
 -- 					p.block_sound = sfx_ssbbmp
-				p.block_hthrust = 12
-				p.block_vthrust = 10
+				ring.block_hthrust = 12
+				ring.block_vthrust = 10
 			end
 			//Cost rings
 			player.rings = $-1

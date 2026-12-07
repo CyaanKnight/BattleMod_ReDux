@@ -8,12 +8,12 @@ B.SafeFreeslot("SKINCOLOR_SUNGAZER", "SKINCOLOR_TERRA_TRIP_1",
 "SKINCOLOR_TERRA_TRIP_5")
 
 skincolors[SKINCOLOR_SUNGAZER] = {
-    name = Sungazer,
+    name = "Sungazer",
     ramp = {51, 52, 53, 54, 55, 56, 58, 38, 39, 40, 41, 42, 43, 44, 45, 46},
     invcolor = SKINCOLOR_CRIMSON,
     invshade = 9,
     chatcolor = V_ORANGEMAP,
-    accessible = True
+    accessible = true
 }
 
 -- Terra Trip
