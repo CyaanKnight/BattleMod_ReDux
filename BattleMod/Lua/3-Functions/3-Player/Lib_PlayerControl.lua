@@ -640,6 +640,11 @@ B.TestScript = function(player, ...)
 				P_AddPlayerScore(p, 100)
 			end
 			return "Score"
+		elseif switchcase == 6 then
+			player.mo.pushtics = 1
+			player.mo.pushed = player.mo
+			player.mo.pushed_last = player.mo
+			return "Pushtics"
 		end
 	end
 	-- wheres my switch case :sob: ~lu
