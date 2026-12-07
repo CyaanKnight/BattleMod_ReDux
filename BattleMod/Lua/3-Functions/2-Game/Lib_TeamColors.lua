@@ -110,6 +110,11 @@
     
 local B = CBW_Battle
 
+--Internal NetVars (You can probably ignore these)
+B.FlipTeams = false
+B.MatchupKey = 1
+B.MapMatchupKey = nil
+
 -- The order of things
 local enum_table = {
     "flagsprite",
@@ -207,7 +212,7 @@ function B.SetMatchup(matchup, noflip)
     local right = matchup.right
 
     if not(matchup.noflip or noflip) then
-        if (P_RandomRange(0,1) == 1) then
+        if B.FlipTeams then
             left = matchup.right
             right = matchup.left
         end
@@ -245,7 +250,10 @@ end
 function B.GetRandomMatchup()
     local list = B.Matchups
     local num = P_RandomRange(1, #list)
-    local matchup = list[num]
+
+	B.MatchupKey = num
+
+    local matchup = list[B.MatchupKey]
 
     dprint("Got matchup '"+matchup.left+"|"+matchup.right+"'")
 
@@ -612,10 +620,14 @@ function B.SetMapTeams(mapnum)
 		
 		local selected_matchup
 
-		if not(#matchup_list or matchup_list) then
+		local mapmatchupkey = P_RandomRange(1, #matchup_list)
+
+		B.MapMatchupKey = mapmatchupkey
+
+		if not(#matchup_list and matchup_list and B.MapMatchupKey) then
 			selected_matchup = {"sonic", "knuckles", true}
 		else
-			selected_matchup = matchup_list[P_RandomRange(1, #matchup_list)]
+			selected_matchup = matchup_list[B.MapMatchupKey]
 		end
 
 
@@ -693,9 +705,8 @@ function B.SetMapTeams(mapnum)
 	end
 
 	if flip and not(matched_up) then
-		if P_RandomRange(0,1) then
+		if B.FlipTeams then
 
-			dprint("flippy")
 			local right = B.GetTeamInfo(1)
 			local left = B.GetTeamInfo(2)
 
@@ -706,6 +717,7 @@ function B.SetMapTeams(mapnum)
 end
 
 function B.TeamColors(map)
+	B.FlipTeams = (P_RandomRange(0,1) and true) or false
 	B.SetMatchup(B.GetMatchup("sonic", "knuckles"), true)
 	if B.MapHasTeamInfo(map) then
 		B.RightTeam_Info = {}
