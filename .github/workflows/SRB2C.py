@@ -1,5 +1,5 @@
 '''
-# SRB2ModCompiler v9.0 by Lumyni (felixlumyni on discord)
+# SRB2ModCompiler v9.1 by Lumyni (felixlumyni on discord)
 # Requires https://www.python.org/
 # Messes w/ files, only edit this if you know what you're doing!
 '''
@@ -607,8 +607,8 @@ def run(isGUI=None, multiCount=0, use_7zip=False):
         ])
     else:
         filesize = create_or_update_zip(mod_dir, srb2_dl, pk3name, "DEFLATE" if isDeflate else "STORED")
-        if runcount == 0 and filesize is not None and filesize > 10 * 1024 * 1024 and not isDeflate:
-            print(f"{YELLOW}Warning: The compiled pk3 file is larger than 10MB. This may cause issues when sharing in certain platforms.")
+        if runcount == 0 and filesize is not None and filesize > 20 * 1024 * 1024 and not isDeflate:
+            print(f"{YELLOW}Warning: The compiled pk3 file is larger than 20MB. This may cause issues when sharing in certain platforms.")
             print(f"Consider deleting the pk3 and using the '{GREEN}deflate{YELLOW}' or '{GREEN}7z{YELLOW}' option for better compression.{BLUE}")
 
     if os.path.exists(os.path.join(srb2_dl, pk3name)):
@@ -632,8 +632,15 @@ def run(isGUI=None, multiCount=0, use_7zip=False):
             files.extend(prefiles)
             files.append(pk3name)
 
+            desktops = os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")
+            is_gnome = any(name.casefold() == "gnome" for name in desktops)
+
             # First launch dedicated server
             server_args = srb2_loc.split() + files + extraargs + ["-dedicated"]
+            if is_gnome:
+                server_args = ["kgx", "--", *server_args]
+                print("You've been gnomed!")
+
             subprocess.Popen(server_args, cwd=cwd)
             
             # Launch client instances
@@ -647,6 +654,9 @@ def run(isGUI=None, multiCount=0, use_7zip=False):
                     if warp_index + 1 < len(client_args):
                         client_args.pop(warp_index + 1)
                 client_args.extend(["+connect", "localhost"])
+
+                if is_gnome:
+                    client_args = ["kgx", "--", *client_args]
                 subprocess.Popen(client_args, cwd=cwd)
         else:
             # Normal single instance launch

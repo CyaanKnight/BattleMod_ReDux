@@ -3,19 +3,20 @@ local state_sweep = 1
 local state_dash = 2
 local state_charging = 3
 local state_didthrow = 4
-local cooldown_sweep = TICRATE*7/5 --1.4s
-local cooldown_dash = TICRATE*2
-local cooldown_throw = cooldown_dash
+local cooldown_sweep = TICRATE*2
+local cooldown_grab = TICRATE*4/3
+local cooldown_throw = cooldown_sweep
 local cooldown_cancel = TICRATE*2/3 --0.66s
 local cooldown_spinswipe = TICRATE * 2
 local sideangle = ANG30 - ANG10
 local throw_strength = 30
 local throw_lift = 10
-local throw_enemystuntime = TICRATE*2/3
+local throw_enemystuntime = TICRATE
 local thrustpower = 16
 local threshold1 = TICRATE/3 --0.3s
 local threshold2 = threshold1+(TICRATE*3/2) --minimum charging time + 1.5s
 local flightdash_satk = 2 -- grab only happens if opponent's def is lower
+local max_grab_stunbreak_cost = 30
 
 B.Action.TailSwipe_Priority = function(player)
 	local mo = player.mo
@@ -70,8 +71,8 @@ B.Tails_Collide = function(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,th
 		S_StartSound(mo[n1], sfx_s3ka0)
 		if not B.MyTeam(plr[n1], plr[n2])
 			plr[n2].customstunbreaktics = 5
-			plr[n2].customstunbreakcost = 35
-			B.ApplyCooldown(plr[n1], cooldown_dash)
+			plr[n2].customstunbreakcost = max_grab_stunbreak_cost
+			B.ApplyCooldown(plr[n1], cooldown_grab)
 		else
 			plr[n1].actioncooldown = cooldown_cancel
 		end
@@ -144,7 +145,7 @@ end
 
 local uncolorize = B.Uncolorize
 
-B.CarryStun = function(otherplayer, strugglerings, struggletime, noshake, nostunbreak, nopain)
+B.CarryStun = function(otherplayer, strugglerings, struggletime, noshake, nostunbreak, nopain, noauto)
 	//gameplay
 	strugglerings = $ or 5
 	struggletime = $ or TICRATE/3 -- player can only struggle again after this time is over
@@ -163,12 +164,12 @@ B.CarryStun = function(otherplayer, strugglerings, struggletime, noshake, nostun
 	local struggled = (tapped or held) and not(otherplayer.powers[pw_nocontrol])
 	if struggled then
 		S_StartSound(otherplayer.mo, sfx_s3kd7s)
-		otherplayer.customstunbreakcost = max(0,$-strugglerings)
-		if not (otherplayer.customstunbreakcost) then
+		if (otherplayer.rings >= otherplayer.customstunbreakcost) and not noauto then
 			otherplayer.canstunbreak = 2
 			B.StunBreak(otherplayer, true)
 			return
 		end
+		otherplayer.customstunbreakcost = max(0,$-strugglerings)
 		otherplayer.powers[pw_nocontrol] = max($,struggletime)
 		otherplayer.canstunbreak = 0
 		B.ApplyHitstun(otherplayer.mo, otherplayer.powers[pw_nocontrol])
@@ -484,9 +485,7 @@ B.Action.TailSwipe = function(mo,doaction)
 			local actualcharge = min(threshold2, player.actiontime)
 			P_Thrust(mo, B.GetInputAngle(player), actualcharge*mo.scale*2/3)
 		end
-		if player.cmd.buttons & BT_JUMP and not P_IsObjectOnGround(mo) then
-			P_SetObjectMomZ(mo,max(mo.scale*5,abs(mo.momz)),false)
-		end
+		mo.momz = 0
 		player.actiontime = 0
 
 		--Effects
@@ -564,9 +563,7 @@ B.Action.TailSwipe = function(mo,doaction)
 				otherplayer.actioncooldown = max($,2*TICRATE)
 				B.PlayerCreditPusher(otherplayer,player)
 				if otherplayer.customstunbreakcost == nil then
-					otherplayer.customstunbreakcost = 35 
-				else
-					otherplayer.customstunbreakcost = min($+15,35)
+					otherplayer.customstunbreakcost = max_grab_stunbreak_cost
 				end
 				otherplayer.powers[pw_nocontrol] = max($, throw_enemystuntime)
 			else
@@ -753,7 +750,7 @@ B.Action.TailSwipe = function(mo,doaction)
 				B.ApplyCooldown(player,cooldown_cancel)
 				P_SpawnGhostMobj(mo)
 			elseif not(throwed) then
-				B.ApplyCooldown(player,cooldown_dash)
+				B.ApplyCooldown(player,cooldown_cancel)
 			end
 		end
 	end
