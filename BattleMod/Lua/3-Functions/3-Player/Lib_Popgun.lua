@@ -413,7 +413,7 @@ local function newGunslinger(player)
 				end
 
 				B.ResetPlayerProperties(player,jumped,thokked)
-				P_Thrust(mo,mo.angle+ANGLE_180,mo.scale*10)
+				P_InstaThrust(mo,mo.angle+ANGLE_180,mo.scale*10)
 				P_SetObjectMomZ(mo,FRACUNIT*5,true)
 				mo.momx = $/2
 				mo.momy = $/2
@@ -427,7 +427,7 @@ local function newGunslinger(player)
 				mo.state = S_FANG_BCESHOT
 				player.airgun = true
 			else
-				P_Thrust(mo,targetangle+ANGLE_180,mo.scale*3)
+				P_InstaThrust(mo,targetangle+ANGLE_180,mo.scale*3)
 			end
 		end
 	else
