@@ -59,6 +59,7 @@ B.GotFlagStats = function(player, force)
 			player.mindash = skinvar.mindash or (15*3/4*FRACUNIT)
 			player.maxdash = skinvar.maxdash or (36*4/5*FRACUNIT)
 			player.accelstart = skin.accelstart*1/2
+			player.normalspeed = skin.normalspeed*31/36
 		end
 		player.dashmode = 0
 		player.jumpfactor = skinvar.jumpfactor or FRACUNIT
