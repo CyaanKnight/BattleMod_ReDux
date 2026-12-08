@@ -154,7 +154,7 @@ B.SMonitorSpark = function(mo)
 		return
 	end
 
-    if mo.state == mobjinfo[mo.type].deathstate then
+    if not (mo.health) then
         return
     end
 
