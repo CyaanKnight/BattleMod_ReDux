@@ -35,11 +35,13 @@ local HoldFunc = function(mo,player)
 
 	//Mechanics
 	if mo.health > 1
+		local thokked = (player.pflags&PF_THOKKED) and not (player.isjettysyn)
+		local carry = player.powers[pw_carry] and not (player.isjettysyn)
 		//Item is currently draining
 		if mo.health % frequency
 			mo.health = $-1
 		elseif B.PlayerButtonPressed(player, player.battleconfig_special, false, true)
-		and not(player.pflags&PF_THOKKED or player.actionstate or player.powers[pw_carry])
+		and not(thokked or player.actionstate or carry)
 -- 			if player.rings
 			mo.health = $-1
 			//Fire!
@@ -50,7 +52,7 @@ local HoldFunc = function(mo,player)
 				else
 					ring.color = SKINCOLOR_RED
 				end
-				
+
 				B.AutoAim(player.mo,player.mo.angle,ANGLE_90,-1,false,ring,FixedMul(mobjinfo[MT_REDRING].speed,ring.scale),MF_ENEMY|MF_MONITOR|MF_BOSS)
 				ring.blockable = 1
 				ring.block_stun = 30
@@ -94,7 +96,7 @@ table.insert(CBW_PowerCardQueue, {
 	name 		= "Ringslinger",
 	chance		= 5,
 	health		= ammo,
-	flags		= PCF_RUNNERDEBUFF|PCF_NOTOSS|PCF_REVENGEDISSOLVE,
+	flags		= PCF_RUNNERDEBUFF|PCF_NOTOSS|PCF_REVENGEDISSOLVE|PCF_REVENGENOATTACK,
 	state		= S_POWERCARD_RINGSLINGER,
 	mapthing	= MT_POWERCARDSPAWN_RINGSLINGER,
 	func_spawn	= nil,

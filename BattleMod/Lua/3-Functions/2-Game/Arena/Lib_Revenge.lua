@@ -100,8 +100,20 @@ A.JettySynThinker = function(player)
 
 	A.JettySynAir(player)
 
+	local canattack = true
+	local PR = CBW_PowerCards
+	local card = player.gotpowercard
+	if card and card.valid then
+		local item = PR.Item[card.item]
+		if item and (item.flags & PCF_REVENGENOATTACK) then
+			canattack = false
+		end
+	end
+
 	//Attack function
-	A.JettySynAttack(player)
+	if canattack then
+		A.JettySynAttack(player)
+	end
 
 	//Aesthetic
 	if B.PlayerButtonPressed(mo.player,BT_JUMP,false)
@@ -112,19 +124,23 @@ end
 A.JettySynAttack = function(player)
 	local mo = player.mo
 	player.actiontime = $+1
+
 	//Default state
 	if player.actionstate == 0 then
 		//Set up the gates
 		if player.powers[pw_flashing] then return end
 		if player.actiontime < 0 then return end
-		//Pull the trigger
-		if B.PlayerButtonPressed(player,BT_SPIN,false)
-		or B.PlayerButtonPressed(player,player.battleconfig_special,false)
 		
-		then
+		//Pull the trigger
+		if (
+			B.PlayerButtonPressed(player,BT_SPIN,false)
+			or B.PlayerButtonPressed(player,player.battleconfig_special,false)
+		) then
 			player.actionstate = state_attacking
 			player.actiontime = 0
-		else return end
+		else 
+			return
+		end
 	end
 	
 	//Attack telegraph

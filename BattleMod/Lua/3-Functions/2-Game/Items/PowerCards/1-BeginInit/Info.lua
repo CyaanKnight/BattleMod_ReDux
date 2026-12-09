@@ -31,6 +31,7 @@ pcf('container')
 pcf('event')
 pcf('fixedspawn')
 pcf('revengedissolve') -- dissolves card after you get revived in revenge. 
+pcf('revengenoattack') -- disables revenge attack mechanic while this flag is enabled
 
 --*** SOC info
 //Sprites
