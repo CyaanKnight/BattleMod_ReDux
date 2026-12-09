@@ -213,6 +213,16 @@ A.Avenge = function(player)
 	A.JettySynFlags(player,false)
 	player.actionstate = 0
 	player.actiontime = 0
+
+	local PR = CBW_PowerCards
+	local card = player.gotpowercard
+	if card and card.valid then
+		local item = PR.Item[card.item]
+		if item and (item.flags & PCF_REVENGEDISSOLVE) then
+			P_KillMobj(card)
+		end
+	end
+
 	if player.mo and player.mo.valid then
 		S_StartSound(player.mo,sfx_cdfm73)
 		B.PlayerBattleSpawnStart(player)

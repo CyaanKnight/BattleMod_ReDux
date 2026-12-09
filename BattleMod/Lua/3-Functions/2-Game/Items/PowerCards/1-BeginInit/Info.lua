@@ -30,6 +30,7 @@ pcf('custom')
 pcf('container')
 pcf('event')
 pcf('fixedspawn')
+pcf('revengedissolve') -- dissolves card after you get revived in revenge. 
 
 --*** SOC info
 //Sprites

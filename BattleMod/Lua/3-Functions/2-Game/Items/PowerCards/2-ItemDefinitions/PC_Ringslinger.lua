@@ -89,7 +89,7 @@ table.insert(CBW_PowerCardQueue, {
 	name 		= "Ringslinger",
 	chance		= 5,
 	health		= ammo,
-	flags		= PCF_RUNNERDEBUFF|PCF_NOTOSS,
+	flags		= PCF_RUNNERDEBUFF|PCF_NOTOSS|PCF_REVENGEDISSOLVE,
 	state		= S_POWERCARD_RINGSLINGER,
 	mapthing	= MT_POWERCARDSPAWN_RINGSLINGER,
 	func_spawn	= nil,
