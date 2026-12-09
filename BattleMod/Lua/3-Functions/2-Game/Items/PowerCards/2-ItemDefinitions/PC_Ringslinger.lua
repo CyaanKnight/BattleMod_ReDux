@@ -45,7 +45,12 @@ local HoldFunc = function(mo,player)
 			//Fire!
 			local ring = P_SPMAngle(player.mo,MT_REDRING,player.mo.angle,0)
 			if ring and ring.valid
-				P_ColorTeamMissile(ring, player)
+				if G_GametypeHasTeams() then
+					P_ColorTeamMissile(ring, player)
+				else
+					ring.color = SKINCOLOR_RED
+				end
+				
 				B.AutoAim(player.mo,player.mo.angle,ANGLE_90,-1,false,ring,FixedMul(mobjinfo[MT_REDRING].speed,ring.scale),MF_ENEMY|MF_MONITOR|MF_BOSS)
 				ring.blockable = 1
 				ring.block_stun = 30
