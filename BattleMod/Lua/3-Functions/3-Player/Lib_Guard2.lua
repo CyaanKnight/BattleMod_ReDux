@@ -5,7 +5,7 @@ local S = Lumy_Shield
 local USE_SHITALAR = true
 
 freeslot("sfx_grdon","sfx_grdoff","sfx_grdonu","sfx_grdofu","sfx_grdhit","sfx_grdmed","sfx_grdstr","sfx_shbrk","sfx_dizzy","sfx_dizzyl",
-"S_PLAY_SHIELDSTUN", "MT_GUARDORB","S_GUARD_IDLE","S_GUARD_ACTIVE","SPR_GSHI","SPR2_SHIT")
+"S_PLAY_SHIELDSTUN", "MT_GUARDORB","S_GUARD_IDLE","S_GUARD_ACTIVE","SPR_GSHI","SPR2_SHIT", "SPR2_GARD")
 
 sfxinfo[sfx_grdon].caption = "Guard on"
 sfxinfo[sfx_grdonu].caption = "Guard on"
@@ -445,25 +445,29 @@ S.ThinkFrame = function()
 			player.powers[pw_nocontrol] = max($,2)
 			if not player.shielding then
 				player.futureshield = $ and $+S.CV_tapcost.value or S.CV_tapcost.value
-				S_StartSound(player.mo,S.CCV_sfx.value and sfx_grdon or sfx_grdonu)
+				S_StartSound(pmo,S.CCV_sfx.value and sfx_grdon or sfx_grdonu)
 			end
 			if (player.shielding % S.CV_drain.value == 0) and not player.shieldhitstun then S.changeShield(player, -1, true) end
 			pmo.state = S_PLAY_STND
-			pmo.sprite2 = SPR2_TRNS
-			pmo.frame = guardframe
+			if P_IsValidSprite2(pmo, SPR2_GARD) then
+				pmo.sprite2 = SPR2_GARD
+			else
+				pmo.sprite2 = SPR2_TRNS
+				pmo.frame = guardframe
+			end
 			player.shielding = $+1
 			player.skidtime = 0
 			player.weapondelay = $+1
 		else
 			--not shielding; start regen when cooldown is over
-			local canregen = player.mo and P_IsObjectOnGround(player.mo)
+			local canregen = pmo and P_IsObjectOnGround(pmo)
 			local cantregen = player.shieldcooldown or player.tumble
 			if pmo and pmo.valid and (canregen) and (leveltime % S.CV_regen.value == 0) and not (cantregen)
 				if player.shield < player.maxshield then S.changeShield(player, 1) end
 			end
 			--just released shield; apply some parry frames
 			if player.shielding then
-				S_StartSound(player.mo,S.CCV_sfx.value and sfx_grdoff or sfx_grdofu)
+				S_StartSound(pmo,S.CCV_sfx.value and sfx_grdoff or sfx_grdofu)
 				player.shieldcooldown = S.CV_cooldown.value
 				if S.CV_perfect.value and not (player.shieldfalloff) then
 					player.perfecttics = S.CV_perfect.value
