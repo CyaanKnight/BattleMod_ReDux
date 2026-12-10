@@ -4,16 +4,8 @@ local color = "\140"
 local S = Lumy_Shield
 local USE_SHITALAR = true
 
-S.UniqueFreeslot = function(...)
-	for _, asset in ipairs({...}) do
-		if rawget(_G, asset) == nil then
-			freeslot(asset)
-		end
-	end
-end
-
-S.UniqueFreeslot("sfx_grdon","sfx_grdoff","sfx_grdonu","sfx_grdofu","sfx_grdhit","sfx_grdmed","sfx_grdstr","sfx_shbrk","sfx_dizzy","sfx_dizzyl",
-"S_PLAY_SHIELDSTUN", "MT_GUARDORB","S_GUARD_IDLE","S_GUARD_ACTIVE","SPR_GSHI")
+freeslot("sfx_grdon","sfx_grdoff","sfx_grdonu","sfx_grdofu","sfx_grdhit","sfx_grdmed","sfx_grdstr","sfx_shbrk","sfx_dizzy","sfx_dizzyl",
+"S_PLAY_SHIELDSTUN", "MT_GUARDORB","S_GUARD_IDLE","S_GUARD_ACTIVE","SPR_GSHI","SPR2_SHIT")
 
 sfxinfo[sfx_grdon].caption = "Guard on"
 sfxinfo[sfx_grdonu].caption = "Guard on"
@@ -219,7 +211,6 @@ S.doStun = function(player) --runs every frame to update player's sprites and co
 				player.shield = max($,2)
 				mo.sprite2 = SPR2_STND
 				mo.state = S_PLAY_SHIELDSTUN
-				S.UniqueFreeslot("SPR2_SHIT")
 			end
 			--VFX
 			local spd = 4
