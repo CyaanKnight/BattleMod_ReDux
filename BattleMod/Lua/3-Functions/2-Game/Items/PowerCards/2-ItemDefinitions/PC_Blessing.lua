@@ -1,4 +1,5 @@
 local PR = CBW_PowerCards
+local B = CBW_Battle
 
 local DoParticleExplosion = function(player)
 	local mo = player.mo
@@ -28,11 +29,20 @@ local function HoldFunc(mo,player)
 		end
 	else
 		if not(player) return end
+		local rewardscore = 0 
 		if not(player.isjettysyn)
 			A_ExtraLife(mo)
+			rewardscore = 350
 		else
 			CBW_Battle.Arena.Avenge(player)
+			rewardscore = 125
 		end
+
+		local arena = (not G_GametypeUsesLives()) and (B.ArenaGametype())
+		if arena then
+			P_AddPlayerScore(player, rewardscore)
+		end
+
 		DoParticleExplosion(player)
 		//Destroy Item
 		PR.RewardDeath(mo,player)
