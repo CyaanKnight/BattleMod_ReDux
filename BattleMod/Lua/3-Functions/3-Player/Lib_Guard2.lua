@@ -368,13 +368,16 @@ S.renderShield = function(player) --visuals
 	end
 end
 
+S.IsEnabled = function()
+	if CBW_Battle and CBW_Battle.Console and CBW_Battle.Console.parrytoggle and CBW_Battle.Console.parrytoggle.value != 2 then
+		return false
+	end
+	return enabled.value == 2 or (enabled.value and G_RingSlingerGametype())
+end
+
 --the actual brain of this script
 S.ThinkFrame = function()
-	local enabled = enabled.value == 2 or (enabled.value and G_RingSlingerGametype())
-	if CBW_Battle and CBW_Battle.Console and CBW_Battle.Console.parrytoggle and CBW_Battle.Console.parrytoggle.value != 2 then
-		enabled = false --failsafe
-	end
-	if not enabled then return end
+	if not S.IsEnabled() then return end
 
 	for player in players.iterate do
 		if not (player and player.valid) then continue end
@@ -612,7 +615,7 @@ S.tookDamage = function(mo)
 	local p = mo.player
 	if p then 
 		p.shieldstun = 0
-		if p.shield and p.maxshield and enabled.value and not p.dontUseShield then
+		if p.shield and p.maxshield and S.IsEnabled() and not p.dontUseShield then
 			p.futureshield = $ and $ + S.CV_pity.value or S.CV_pity.value
 			local exceed = max(0,(p.shield+p.futureshield)-p.maxshield)
 			p.futureshield = $ - exceed
@@ -630,8 +633,7 @@ local commonFlags = V_SNAPTOBOTTOM|V_SNAPTOLEFT|V_PERPLAYER|V_HUDTRANS
 local shakeintensity = 2
 
 S.shieldMeter = function(d, p)
-	local enabled = enabled.value == 2 or (enabled.value and G_RingSlingerGametype())
-	if p.playerstate or p.spectator or stunned or not(enabled) then
+	if p.playerstate or p.spectator or stunned or not(S.IsEnabled()) then
 		return
 	end
 	if p and S.CCV_meter.value and p.shield != nil and p.maxshield != nil and p.mo and p.mo.valid and not (p.dontUseShield or p.isjettysyn or p.iseggrobo) then
