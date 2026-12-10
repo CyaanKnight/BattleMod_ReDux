@@ -184,13 +184,6 @@ B.RingsHUD = function(v, player, cam)
 				textcolor = "\x86" --Gray Text
 				numcolor = "\x85" --Red Numbers
 				shield_name = "PARRYBT"
-
-				if doguard then
-
-				else
-					flags = $|V_HUDTRANSHALF
-					flags_hudtrans = flags
-				end
 			end
 		else
 			if canAfford then

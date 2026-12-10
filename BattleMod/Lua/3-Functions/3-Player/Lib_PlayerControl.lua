@@ -69,6 +69,7 @@ B.InitPlayer = function(player)
 	player.roulette_prev_right = 0
 	player.landlag = 0
 	player.canstunbreak = 0
+	player.stunbreakcosttext = 0
 	player.slipping = false
 	player.gradualspeed = 0
 	player.didslipbutton = 0
@@ -589,7 +590,21 @@ B.Stunned = function(player)
 
 	if not(mo and mo.valid) then return end
 
-	if player.stunbreak_wait then
+	local wait = player.stunbreak_wait
+	local cant = player.canstunbreak < 0 or (player.tumble and player.tumble_nostunbreak)
+	local broke = ((P_PlayerInPain(player) and mo.state == S_PLAY_PAIN) or player.tumble) 
+		and player.rings < player.stunbreakcosttext
+	local color
+
+	if cant then
+		color = SKINCOLOR_GOLDENROD
+	elseif wait then
+		color = SKINCOLOR_BONE
+	elseif broke then
+		color = SKINCOLOR_MAGENTA
+	end
+
+	if color then
 		local spd = 6
 		local angle = leveltime*ANG1*spd
 		local radius = 64*FRACUNIT
@@ -603,8 +618,20 @@ B.Stunned = function(player)
 				star.target = mo
 				star.sprite = SPR_NSTR
 				star.frame = B.Wrap(leveltime/3, 0, 14)
+				if wait and not (cant) then
+					if player.stunbreak_wait > TICRATE*2/3 then
+						star.frame = $|FF_TRANS70
+					elseif player.stunbreak_wait > TICRATE/2 then
+						star.frame = $|FF_TRANS80
+					else
+						star.frame = $|FF_TRANS90
+					end
+					--star.drawonlyforplayer = player
+				end
 				star.scale = $/2
 				star.destscale = 1
+				star.colorized = true
+				star.color = color
 			end
 		end
 	end

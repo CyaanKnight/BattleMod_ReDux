@@ -291,6 +291,7 @@ B.DebugHUD = function(v, player, cam)
 			center_addline("Cost",player.stunbreakcosttext)
 			center_addline("Type",player.tech_type)
 			center_addline("Timer",player.tech_timer)
+			center_addline("Wait",player.stunbreak_wait)
 		end
 		if player and player.valid and player.mo and player.mo.valid then
 			local flags = S[player.mo.skin] and S[player.mo.skin].flags or S[-1].flags
