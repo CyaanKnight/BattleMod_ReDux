@@ -875,7 +875,9 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 			mo[n1].recoilangle = nil
 			plr[n1].powers[pw_nocontrol] = 0
 			P_InstaThrust(mo[n2], angle[n2], bumpspeed)
-			mo[n2].momz = mo[n1].momz
+			if not(plr[n2].powers[pw_flashing]) and not(plr[n2].nodamage) then
+				mo[n2].momz = mo[n1].momz
+			end
 		elseif bump then
 			if (plr[n2]) and not(beyblade) then
 				cancelHummingTop(plr[n1], false, plr[n1].gotflagdebuff)
@@ -883,10 +885,14 @@ function B.Sonic_PostCollide(n1,n2,plr,mo,atk,def,weight,hurt,pain,ground,angle,
 				mo[n1].recurl_actionable = nil
 				mo[n1].air_recoilanim_override = nil
 				P_InstaThrust(mo[n2], angle[n2], bumpspeed)
-				mo[n2].momz = mo[n1].momz
+				if not(plr[n2].powers[pw_flashing]) and not(plr[n2].nodamage) then
+					mo[n2].momz = mo[n1].momz
+				end
 			else
 				P_InstaThrust(mo[n2], angle[n2], bumpspeed)
-				mo[n2].momz = mo[n1].momz
+				if not(plr[n2].powers[pw_flashing]) and not(plr[n2].nodamage) then
+					mo[n2].momz = mo[n1].momz
+				end
 				mo[n1].hummingtop_hit = true
 				mo[n1].recurl_actionable = true
 				mo[n1].air_recoilanim_override = true
