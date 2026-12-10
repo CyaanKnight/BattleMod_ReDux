@@ -56,7 +56,7 @@ B.Guard = function(player,buttonpressed)
 	end
 	//Neutral
 	if (player.guard == 0) then
-		if buttonpressed == 1 and CV.parrytoggle.value then
+		if buttonpressed == 1 and CV.parrytoggle.value == 1 then
 			player.pflags = $ &~ PF_JUMPED
 			player.skidtime = 0
 			if player.powers[pw_flashing] or player.nodamage then

@@ -269,9 +269,15 @@ B.DebugHUD = function(v, player, cam)
 			left_addline("SAtk/SDef",player.battle_satk.."\x86/\x80"..player.battle_sdef)
 			left_addline("Text",player.battle_hurttxt)
 			left_subheader("GUARD")
-			left_addline("CanGuard",player.canguard)
-			left_addline("Guard",player.guard)
-			left_addline("GuardTics",player.guardtics)
+			if CV.parrytoggle.value == 2 then
+				left_addline("Perfect",player.perfecttics)
+				left_addline("Shaking",player.shieldshake)
+				left_addline("Falloff",player.shieldfalloff)
+			else
+				left_addline("CanGuard",player.canguard)
+				left_addline("Guard",player.guard)
+				left_addline("GuardTics",player.guardtics)
+			end
 			left_subheader("AIR DODGE")
 			left_addline("Safe",player.safedodge)
 			left_addline("Intangible",player.intangible)

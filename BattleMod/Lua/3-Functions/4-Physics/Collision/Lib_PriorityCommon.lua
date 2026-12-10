@@ -68,12 +68,14 @@ B.Priority_Ability = function(player)
 	local prepdash = player.dashmode > 3*TICRATE and player.pflags&PF_STARTDASH
 	local guard = (player.guard == -1)
 	local tumble = player.tumble
+	local shielding = (player.shielding and player.shielding > 0)
 	
 	if super
 		B.SetPriority(player,99,99,nil,99,99,"super aura")
 	elseif invstar
 		B.SetPriority(player,99,99,nil,99,99,"invincibility aura")
-		
+	elseif shielding
+		B.SetPriority(player,0,3,nil,0,2,"shield")
 	elseif homing
 		if attr and shieldability
 			B.SetPriority(player,1,1,nil,1,1,"attraction shot")

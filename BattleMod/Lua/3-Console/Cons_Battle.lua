@@ -100,9 +100,9 @@ CV.Autobalance = CV_RegisterVar {
 
 CV.parrytoggle = CV_RegisterVar{
 	name = "battle_parry",
-	defaultvalue = 1,
+	defaultvalue = 2,
 	flags = CV_NETVAR,
-	PossibleValue = {Off = 0, On = 1}
+	PossibleValue = {Off = 0, On = 1, SuperOn = 2}
 }
 
 CV.airtoggle = CV_RegisterVar{
