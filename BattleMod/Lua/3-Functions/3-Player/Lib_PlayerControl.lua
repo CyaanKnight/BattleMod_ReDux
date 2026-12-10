@@ -454,6 +454,18 @@ B.DoPlayerShove = function(player, inflictor, source, ringdmg, flashtics, sound)
 	local burstrings = max(player.rings-ringdmg, 0)
 
 	if (player.rings <= ringdmg) then
+		S_StartSound(inflictor, sfx_htok)
+		S_StartSound(player.mo, sfx_noring, player)
+		S_StartSound(inflictor, sfx_tink)
+		local vfx = P_SpawnMobjFromMobj(player.mo, 0, 0, player.mo.height/2, MT_SPINDUST)
+		if vfx.valid
+			vfx.scale = player.mo.scale/2
+			vfx.destscale = vfx.scale * 2
+			vfx.colorized = true
+			vfx.color = player.skincolor
+			vfx.blendmode = AST_ADD
+			vfx.state = S_BCEBOOM
+		end
 		P_DamageMobj(player.mo, inflictor, source, 0)
 		return false
 	else
@@ -463,16 +475,12 @@ B.DoPlayerShove = function(player, inflictor, source, ringdmg, flashtics, sound)
 		--Knock rings out from the player's head
 		local top = player.mo.z+(P_MobjFlip(player.mo)*player.mo.height)
 		for i = 1, ringdmg do
-			local ring = P_SpawnMobj(player.mo.x, player.mo.y, top, MT_FLINGRING)
-			if ring and ring.valid then
-				ring.flags = $|MF_NOCLIPTHING
-				ring.extravalue1 = 10
-				ring.fuse = TICRATE*2
-				ring.angle = P_RandomRange(1, 5)*ANGLE_45
-				ring.scale = player.mo.scale
-				P_InstaThrust(ring, ring.angle, player.mo.scale*(P_RandomRange(2, 5)))
-				P_SetObjectMomZ(ring, player.mo.scale*(2+P_RandomRange(2, 5)), false)
-			end
+			local ring = P_SpawnMobj(player.mo.x, player.mo.y, top, MT_FAKERING)
+			ring.fuse = 20
+			ring.angle = P_RandomRange(1, 5)*ANGLE_45
+			ring.scale = player.mo.scale
+			P_InstaThrust(ring, ring.angle, player.mo.scale*(P_RandomRange(3, 6)))
+			P_SetObjectMomZ(ring, player.mo.scale*(2+P_RandomRange(2, 5)), false)
 		end
 		if source.player then
 			source.player.score = $+10
