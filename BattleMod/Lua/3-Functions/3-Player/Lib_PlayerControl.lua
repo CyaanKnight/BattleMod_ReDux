@@ -483,18 +483,10 @@ B.DoPlayerShove = function(player, inflictor, source, ringdmg, flashtics, sound)
 			P_SetObjectMomZ(ring, player.mo.scale*(2+P_RandomRange(2, 5)), false)
 		end
 		if source.player then
-			source.player.score = $+10
+			source.player.score = $+5
 		end
-		player.score = max(0, $-10)
+		player.score = max(0, $-5)
 		S_StartSound(player.mo, sound or sfx_s3kaa)
-		local score = P_SpawnMobj(player.mo.x, player.mo.y, player.mo.z + P_MobjFlip(player.mo)*(player.mo.height/2), MT_SCORE)
-		if score and score.valid then
-			score.scale = player.mo.scale
-			score.state = mobjinfo[MT_SCORE].spawnstate+11
-			if P_MobjFlip(player.mo)==-1 then
-				score.flags2 = $|MF2_OBJECTFLIP
-			end
-		end
 	end
 end
 
