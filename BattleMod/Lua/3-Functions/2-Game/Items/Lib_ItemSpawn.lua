@@ -736,7 +736,14 @@ I.CarouselSettings = function(mo,thing,string)
 	settings(mo)
 	//Parameters = # of carousel items + 1
 	//Create multiple spawns, each with a different item angle offset
-	for n = 1, args[3] > 0 or p
+	local spawnamount = 1 -- Carousel spawn amount
+	if args[3] > 0 then
+		spawnamount = args[3]
+	else
+		spawnamount = p
+	end
+
+	for n = 1, spawnamount do
 		local s = P_SpawnMobj(mo.x,mo.y,mo.z,MT_ITEM_SPAWN)
 		s.flags2 = $|(mo.flags2&MF2_OBJECTFLIP)
 		s.eflags = $|(mo.eflags&MFE_VERTICALFLIP)
