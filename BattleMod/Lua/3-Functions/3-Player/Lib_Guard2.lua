@@ -838,6 +838,7 @@ S.ConfigFunc = function(player, arg, silent)
 end
 S.Config = COM_AddCommand("shield_config", S.ConfigFunc, COM_LOCAL)
 
+--[[
 S.AutoLoad = function(player)
     if not player.shieldloaded then
         COM_BufInsertText(player, "shield_config load silent")
@@ -852,3 +853,4 @@ S.AutoSave = function()
 	end
 end
 addHook("GameQuit", S.AutoSave)
+]]
