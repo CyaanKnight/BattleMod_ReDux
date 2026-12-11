@@ -747,7 +747,7 @@ I.CarouselSettings = function(mo,thing,string)
 		local s = P_SpawnMobj(mo.x,mo.y,mo.z,MT_ITEM_SPAWN)
 		s.flags2 = $|(mo.flags2&MF2_OBJECTFLIP)
 		s.eflags = $|(mo.eflags&MFE_VERTICALFLIP)
-		local i = (n)*FRACUNIT/(p+1)
+		local i = (n)*FRACUNIT/(spawnamount+1)
 		s.angle = B.FixedLerp(0,360,i)*ANG1
 		settings(s)
 	end
