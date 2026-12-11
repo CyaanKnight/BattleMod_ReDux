@@ -51,7 +51,7 @@ B.CustomIntermissionEmblems = function(v)
 		border = $+"WT"
 	elseif B.CPGametype() then
 		border = $+"ZC"
-	elseif gametype == GT_SURVIVAL then
+	elseif (gametype == GT_SURVIVAL) or (gametype == GT_TEAMSURVIVAL) then
 		icon_scale = $+(FRACUNIT/4)
 		xoffset_border = $-6
 		yoffset_border = $-2
