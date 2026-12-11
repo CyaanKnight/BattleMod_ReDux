@@ -63,30 +63,6 @@ S.CCV_y = CV_RegisterVar{
 	PossibleValue = {MIN = -999, MAX = 999},
 	defaultvalue = 0,
 }
-S.CCV_meter = CV_RegisterVar{
-	name = "shield_meter",
-	flags = CV_SHOWMODIF,
-	PossibleValue = {Off = 0, New = 1, Old = 2},
-	defaultvalue = 1,
-}
-S.CCV_length = CV_RegisterVar{
-	name = "shield_length",
-	flags = CV_SHOWMODIF,
-	PossibleValue = {MIN = 0, MAX = 5},
-	defaultvalue = 3,
-}
-S.CCV_showpercentage = CV_RegisterVar{
-	name = "shield_showpercentage",
-	flags = CV_SHOWMODIF,
-	PossibleValue = {Off = 0, On = 1},
-	defaultvalue = 0,
-}
-S.CCV_AutoSave = CV_RegisterVar{
-	name = "shield_autosave",
-	flags = CV_SHOWMODIF,
-	PossibleValue = {Off = 0, On = 1},
-	defaultvalue = 1,
-}
 S.CCV_sfx = CV_RegisterVar{
 	name = "shield_sfx",
 	flags = CV_SHOWMODIF,
@@ -631,104 +607,43 @@ S.shieldMeter = function(d, p)
 	if p.playerstate or p.spectator or stunned or not(S.IsEnabled()) then
 		return
 	end
-	if p and S.CCV_meter.value and p.shield != nil and p.maxshield != nil and p.mo and p.mo.valid and not (p.dontUseShield or p.isjettysyn or p.iseggrobo) then
+	if p and p.shield != nil and p.maxshield != nil and p.mo and p.mo.valid and not (p.dontUseShield or p.isjettysyn or p.iseggrobo) then
 		local exceed = max(0,p.shield-p.maxshield)
-		local falloff = p.shieldfalloff or 0 --got hit?
-
-		--meter
-		if p.shield < (p.maxshield/5) and (leveltime % 10 >= 5) then
-			--getting low
-			barColor = warnColor
-			textColor = "\133"
-		else
-			--neutral
-			barColor = neutralColor
-			textColor = p.shield < (p.maxshield/10) and "\130" or "\128"
-			if exceed then textColor = "\136" end
-		end
-		--too low
-		if p.shield < (p.maxshield/10) and (leveltime % 10 >= 5) then
-			barEmptyColor = 47
-		else
-			barEmptyColor = 31
-		end
+		local falloff = p.shieldfalloff or 0
+		local patch = d.cachePatch("HUD_SHLD")
 
 		local x = S.CCV_x.value+4
-		local y = S.CCV_y.value+186
+		local y = S.CCV_y.value+186-(patch.height/2)
 		--shake
 		local shieldbroken = p.shieldstun and not(p.mo.state == S_PLAY_SHIELDSTUN)
 		if shieldbroken or p.shieldshake then
 			x = $ + d.RandomRange(-shakeintensity, shakeintensity)
 			y = $ + d.RandomRange(-shakeintensity, shakeintensity)
 		end
-		
-		local smal = (S.CCV_meter.string and S.CCV_meter.string == "Old") and 4 or 2
-		local mult = 1
-		if S.CCV_length.value then smal = 5-S.CCV_length.value end
-		if smal == 0 then
-			smal = 1
-			mult = 2
-		end
-		exceed = $*mult/smal
-		falloff = $*mult/smal
-		local displayshield = p.shield*mult/smal
-		if p.shieldstun and (p.mo and not P_IsObjectOnGround(p.mo)) and p.shield <= 5 then displayshield = 0 end -- :3
 
-		local height = (p.maxshield or 100)*mult/smal
-		y = $-height
-		local width = 5
-		local nobar = (S.CCV_length.value == 0)
-		
-		if not nobar then
-			if S.CCV_meter.string == "Old" then
-				barColor = $+1
-				d.drawFill(x+0, y, 8, height, commonFlags|barColor+1) --current value (fill)
-				d.drawFill(x+2, y, 4, height, commonFlags|barColor) --current value2 (fill)
-				d.drawFill(x+0, y, 8, height-displayshield, commonFlags|barEmptyColor) --max value (empty)
-				d.drawFill(x+2, y, 4, height-displayshield, commonFlags|barEmptyColor-2) --max value2 (empty)
-				d.drawFill(x+0, y-exceed, 8, exceed, commonFlags|exceedColor+1) --extra
-				d.drawFill(x+2, y-exceed, 4, exceed, commonFlags|exceedColor) --extra2
-				d.drawFill(x+0, y-falloff-displayshield+height, 8, falloff, commonFlags|warnColor+1) --falloff
-				d.drawFill(x+2, y-falloff-displayshield+height, 4, falloff, commonFlags|warnColor) --falloff2
-			else
-				local y2 = y-1
-				local x2 = x+1
-				local pixel = splitscreen and 2 or 1
-				--the background
-				for i = 0, width+2 do
-					local len = i==0 and height+pixel or pixel
-					if i == width+2 then len = height-3 end
-					d.drawFill(x2+i-1, y2+i-2, 1, len, commonFlags|barEmptyColor-i)
-				end
-				--the bar
-				for i = 0, width do
-					d.drawFill(x2+i, y2+i, 1, height, commonFlags|barColor+i)
-					d.drawFill(x2+i, y2+i, 1, height-displayshield, commonFlags|barEmptyColor-i)
-					d.drawFill(x2+i, y2+i-exceed, 1, exceed, commonFlags|exceedColor+i)
-					d.drawFill(x2+i, y2+i-falloff-displayshield+height, 1, falloff, commonFlags|warnColor+i)
-				end
-				--the lil subdivision things
-				for i2 = 0, height do
-					if i2>0 and i2 < height and i2 % (20*mult/smal) == 0 then
-						for i = 0, width do
-							d.drawFill(x2+i, y2+i+i2, 1, pixel, commonFlags|barEmptyColor)
-						end
-					end
-				end
-			end
-		end
-		d.draw(x+1,y-2+height,d.cachePatch("PARRYBT"),commonFlags)
-		if (S.CCV_showpercentage.value or nobar) then
-			local text = displayshield > 0 and p.shield or "0"
-			d.drawString(x+4, y+height, textColor+text, commonFlags, "small-center")
-		end
+		local scale = FRACUNIT/3
+		local color
+		local percent
+		--full
+		color = d.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
+		d.drawScaled(x*FU, y*FU, scale, patch, commonFlags, color)
+		--damaged
+		color = d.getColormap(TC_DEFAULT, SKINCOLOR_RED)
+		percent = FU - min(FU, FixedDiv(p.shield, S.CV_maxshield.value))
+		percent = max(0, $)
+		d.drawCropped(x*FU, y*FU, scale, scale, patch, commonFlags, color, 0, 0, patch.width*FU, patch.height*percent)
+		--depleted
+		color = d.getColormap(TC_DEFAULT, SKINCOLOR_CARBON)
+		percent = FU - min(FU, FixedDiv(p.shield+(p.shieldfalloff or 0), S.CV_maxshield.value))
+		percent = max(0, $)
+		d.drawCropped(x*FU, y*FU, scale, scale, patch, commonFlags, color, 0, 0, patch.width*FU, patch.height*percent)
 	end
 end
 hud.add(S.shieldMeter, "game")
 
 --commands
 COM_AddCommand("shieldmod", function(player, ...)
-	CONS_Printf(player, color+" Client commands: \128shieldmod shield_button shield_meter shield_length shield_showpercentage shield_x shield_y shield_config")
+	CONS_Printf(player, color+" Client commands: \128shieldmod shield_button shield_x shield_y shield_config shield_sfx")
 	CONS_Printf(player, color+" Admin commands: \128sh_enabled sh_draindelay sh_regendelay sh_hitpenalty sh_tapcost sh_cooldown sh_inv sh_breakstun sh_hitstun sh_strbonus sh_perfect sh_max sh_selfbreak sh_omnishield sh_pity")
 end)
 
@@ -823,12 +738,8 @@ S.ConfigFunc = function(player, arg, silent)
         if file then
             file:write("shield_x "..S.CCV_x.value.." 1\n")
             file:write("shield_y "..S.CCV_y.value.." 1\n")
-			file:write("shield_meter "..S.CCV_meter.value.." 1\n")
-			file:write("shield_length "..S.CCV_length.value.." 1\n")
-			file:write("shield_showpercentage "..S.CCV_showpercentage.value.." 1\n")
 			if player.shieldbuttontosave then file:write("shield_button "..player.shieldbuttontosave.." 1\n") end
 			file:write("shield_sfx "..S.CCV_sfx.value.." 1\n")
-			file:write("shield_autosave "..S.CCV_AutoSave.value.." 1\n")
             file:close()
             CONS_Printl(color.."Configuration has been saved!")
         else
