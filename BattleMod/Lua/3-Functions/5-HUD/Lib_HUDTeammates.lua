@@ -42,6 +42,11 @@ B.TeammateHUD = function(v, player)
 			num = bluenum
 			teamcol = skincolor_blueteam
 		end
+
+		if p.mo and p.mo.valid and p.mo.battle_super then
+			teamcol = B.GetTeamSuperColor(p.ctfteam) + abs( ( (p.mo.battle_super >> 1) % 9) - 4)
+		end
+
 		local offset = (basesep + num * sep) * xmult
 		local yoffset = 0
 		local scale = FRACUNIT/2
