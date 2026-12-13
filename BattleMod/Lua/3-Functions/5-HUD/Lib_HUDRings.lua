@@ -469,6 +469,8 @@ B.RingsHUD = function(v, player, cam)
 
 	if CV.parrytoggle.value == 2 then
 		y=$-32
+		local maxshield = Lumy_Shield.CV_maxshield.value
+		local danger_threshold = maxshield/2
 
 		if guardtext == "\x82Guard" then
 			guardtext = "Guard"
@@ -483,7 +485,7 @@ B.RingsHUD = function(v, player, cam)
 			guardtext = ""
 		elseif not (P_IsObjectOnGround(mo) or mo.eflags & MFE_JUSTHITFLOOR) then
 			if guardtext == "Guard" then
-				guardtext = B.CanDodge(player) and "Air dodge" or ""
+				guardtext = (B.CanDodge(player) and player.shield >= 45) and "Air dodge" or ""
 			end
 			patch = (B.CanDodge(player) or player.intangible)  and "HUD_DODG" or "HUD_DONO"
 		elseif player.shielding or not (canguard) then
@@ -498,7 +500,12 @@ B.RingsHUD = function(v, player, cam)
 		local percent
 		local exceed = max(0,player.shield-player.maxshield)
 		local falloff = player.shieldfalloff or 0
-		local maxshield = Lumy_Shield.CV_maxshield.value
+		--shake
+		if player.shieldshake then
+			shake = 1
+			x = $ + v.RandomRange(-shake, shake)
+			y = $ + v.RandomRange(-shake, shake)
+		end
 		--full
 		color = v.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
 		v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtrans, color)
@@ -508,7 +515,7 @@ B.RingsHUD = function(v, player, cam)
 		percent = max(0, $)
 		v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)
 		--depleted
-		color = v.getColormap(TC_DEFAULT, player.shield < maxshield/2 and SKINCOLOR_DARKCRIMSON or SKINCOLOR_CARBON)
+		color = v.getColormap(TC_DEFAULT, player.shield < danger_threshold and SKINCOLOR_DARKCRIMSON or SKINCOLOR_CARBON)
 		percent = FU - min(FU, FixedDiv(player.shield+(player.shieldfalloff or 0), maxshield))
 		percent = max(0, $)
 		v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)

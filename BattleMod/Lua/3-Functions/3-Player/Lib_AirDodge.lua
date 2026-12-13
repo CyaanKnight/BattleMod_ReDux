@@ -12,7 +12,7 @@ B.CanDodge = function(player)
 		and player.canguard
 		and mo.state != S_PLAY_PAIN
 		and mo.state != S_PLAY_STUN
-		and player.airdodge == 0
+		and (CV.parrytoggle.value == 2 or player.airdodge == 0)
 		and player.playerstate == PST_LIVE
 		and not player.exiting
 		and not player.actionstate
@@ -28,6 +28,7 @@ B.CanDodge = function(player)
 		and leveltime>TICRATE*5/4
 end
 
+local dodgecost = 45 --todo: transform this into a cvar maybe?
 B.AirDodge = function(player)
 	if not (CV.airtoggle.value and player and player.valid and player.mo and player.mo.valid)
 		return
@@ -37,12 +38,28 @@ B.AirDodge = function(player)
 	local intangible_time_real = intangible_time
 	local safe_dodge = player.safedodge and player.safedodge > 0
 	local unsafe_dodge = player.safedodge and player.safedodge < 0
-	if not (safe_dodge) then
+
+	if CV.parrytoggle.value == 2 then -- use guard meter instead of cooldowns
+		safe_dodge = true
+		unsafe_dodge = false
+	elseif not (safe_dodge) then
 		intangible_time_real = intangible_time/2
 		--if unsafe_dodge is true, intangible_time won't do anything
 	end
+
+	local dodgetrigger = false
+	if B.ButtonCheck(player, player.battleconfig_guard) == 1 then
+		if B.CanDodge(player) then
+			if (CV.parrytoggle.value == 2 and player.shield < dodgecost) then
+				player.shieldshake = TICRATE/5
+				S_StartSoundAtVolume(mo, sfx_s3kd7s, 125)
+			else
+				dodgetrigger = true
+			end
+		end
+	end
 	
-	if B.ButtonCheck(player, player.battleconfig_guard) == 1 and B.CanDodge(player) then
+	if dodgetrigger then
 		
 		local dodgecam = player.battleconfig_dodgecamera
 		local deadzone = (R_PointToDist2(0, 0, player.cmd.forwardmove, player.cmd.sidemove) <= 10)
@@ -59,15 +76,22 @@ B.AirDodge = function(player)
 		player.airdodge_speedreset = true
 		player.airdodge = 1
 		player.airdodge_spin = ANGLE_90 + ANG10
-		if not(player.dodgecooldown)
-			player.safedodge = 1
-			player.dodgecooldown = CV.dodgetime.value*TICRATE*3/2
+
+		if CV.parrytoggle.value == 2 then
+			player.shield = max(1, $-dodgecost)
+			player.shieldfalloff = dodgecost
+			player.shieldshake = intangible_time_real
 		else
-			player.safedodge = 0
-			if player.dodgecooldown > CV.dodgetime.value*TICRATE then
-				player.safedodge = -1
+			if not(player.dodgecooldown)
+				player.safedodge = 1
+				player.dodgecooldown = CV.dodgetime.value*TICRATE*3/2
+			else
+				player.safedodge = 0
+				if player.dodgecooldown > CV.dodgetime.value*TICRATE then
+					player.safedodge = -1
+				end
+				//player.dodgecooldown = min($+CV.dodgetime.value*TICRATE,CV.dodgetime.value*TICRATE*3/2)
 			end
-			//player.dodgecooldown = min($+CV.dodgetime.value*TICRATE,CV.dodgetime.value*TICRATE*3/2)
 		end
 		
 		//State and flags
