@@ -39,7 +39,7 @@ B.AirDodge = function(player)
 	local unsafe_dodge = player.safedodge and player.safedodge < 0
 
 	if CV.parrytoggle.value == 2 then -- use guard meter instead of cooldowns
-		safe_dodge = true
+		safe_dodge = not (player.gotflagdebuff)
 		unsafe_dodge = false
 	elseif not (safe_dodge) then
 		intangible_time_real = intangible_time/2
@@ -52,6 +52,12 @@ B.AirDodge = function(player)
 			if (CV.parrytoggle.value == 2 and player.shield < CV.dodgecost.value) then
 				player.shieldshake = TICRATE/5
 				S_StartSoundAtVolume(mo, sfx_s3kd7s, 125)
+				local sweatheight = (mo.height * 3/2) * P_MobjFlip(mo)
+				local sweat = P_SpawnMobjFromMobj(mo, 0, 0, sweatheight, MT_THOK)
+				sweat.spritexoffset = $ - (mo.radius*2)
+				sweat.state = (player.charflags & SF_MACHINE) and S_SPARK or S_SWEAT
+				sweat.target = mo
+				B.InstaFlip(sweat)
 			else
 				dodgetrigger = true
 			end
