@@ -4,7 +4,7 @@ local color = "\140"
 local S = Lumy_Shield
 local USE_SHITALAR = true
 
-freeslot("sfx_grdon","sfx_grdoff","sfx_grdonu","sfx_grdofu","sfx_grdhit","sfx_grdmed","sfx_grdstr","sfx_shbrk","sfx_dizzy","sfx_dizzyl",
+freeslot("sfx_grdon","sfx_grdoff","sfx_grdonu","sfx_grdofu","sfx_grdhit","sfx_grdmed","sfx_grdstr","sfx_shbrk","sfx_dizzy","sfx_dizzyl","sfx_barbrk","sfx_fbrbrk",
 "S_PLAY_SHIELDSTUN", "MT_GUARDORB","S_GUARD_IDLE","S_GUARD_ACTIVE","SPR_GSHI","SPR2_SHIT", "SPR2_GARD")
 
 sfxinfo[sfx_grdon].caption = "Guard on"
@@ -17,6 +17,8 @@ sfxinfo[sfx_grdstr].caption = "Guard strong hit!"
 sfxinfo[sfx_shbrk].caption = "Guard shattering"
 sfxinfo[sfx_dizzy].caption = "Dizzy"
 sfxinfo[sfx_dizzyl].caption = "Bird chirping"
+sfxinfo[sfx_barbrk].caption = "Barrier break"
+sfxinfo[sfx_fbrbrk].caption = "Final barrier break"
 
 mobjinfo[MT_GUARDORB] = {
 	spawnstate = S_GUARD_IDLE, 
@@ -54,7 +56,7 @@ mobjinfo[MT_THROWNGRENADE].shielddamage = 35
 S.CCV_sfx = CV_RegisterVar{
 	name = "shield_sfx",
 	flags = CV_SHOWMODIF,
-	PossibleValue = {Ultimate = 0, Melee = 1},
+	PossibleValue = {Ultimate = 0, Melee = 1, Fighters = 2},
 	defaultvalue = "Melee",
 }
 
@@ -230,7 +232,7 @@ end
 S.shieldBreak = function(player) --player just broke their shield
 	local B = CBW_Battle
 	local pmo = player.mo
-	S_StartSound(pmo,sfx_shbrk)
+	S_StartSound(pmo,S.CCV_sfx.value!=2 and sfx_shbrk or sfx_fbrbrk)
 	--vfx
 	local px, py, pz = pmo.x, pmo.y, pmo.z + (pmo.height/2)
 	local rad = pmo.scale*256
@@ -418,7 +420,7 @@ S.ThinkFrame = function()
 			player.powers[pw_nocontrol] = max($,2)
 			if not player.shielding then
 				player.futureshield = $ and $+S.CV_tapcost.value or S.CV_tapcost.value
-				S_StartSound(pmo,S.CCV_sfx.value and sfx_grdon or sfx_grdonu)
+				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdon or sfx_grdonu)
 			end
 			if (player.shielding % S.CV_drain.value == 0) and not player.shieldhitstun then S.changeShield(player, -1, true) end
 			pmo.state = S_PLAY_STND
@@ -444,7 +446,7 @@ S.ThinkFrame = function()
 			end
 			--just released shield; apply some parry frames
 			if player.shielding then
-				S_StartSound(pmo,S.CCV_sfx.value and sfx_grdoff or sfx_grdofu)
+				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdoff or sfx_grdofu)
 				player.shieldcooldown = S.CV_cooldown.value
 				if S.CV_perfect.value and not (player.shieldfalloff) then
 					player.perfecttics = S.CV_perfect.value
@@ -558,7 +560,7 @@ S.doShield = function(target,inflictor,source,damage,damagetype)
 		elseif str2 then
 			S_StartSound(p1.mo,sfx_grdmed)
 		else --unreachable for melee attacks
-			S_StartSound(p1.mo,sfx_grdhit)
+			S_StartSound(pmo,S.CCV_sfx.value!=2 and sfx_grdhit or sfx_barbrk)	
 		end
 		
 		--vfx
