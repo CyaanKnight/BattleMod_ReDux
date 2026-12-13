@@ -453,28 +453,10 @@ B.RingsHUD = function(v, player, cam)
 		and not player.actionstate
 		and not P_PlayerInPain(player)
 		and not player.guard
-		and not player.actionstate
 		and not (player.skidtime and player.powers[pw_nocontrol])
 		--and not (mo.eflags & MFE_JUSTHITFLOOR)
 		and not (player.weapondelay and mo.state == S_PLAY_FIRE)
 		and leveltime > TICRATE*5/4
-	)
-	local candodge = (player.canguard
-		and CV.airtoggle.value
-		and mo.state ~= S_PLAY_PAIN
-		and mo.state ~= S_PLAY_STUN
-		--and player.airdodge == 0
-		and player.playerstate == PST_LIVE
-		and not player.exiting
-		and not player.actionstate
-		and not player.climbing
-		and not player.armachargeup
-		and not player.isjettysyn
-		and not player.revenge
-		--and not player.powers[pw_nocontrol]
-		--and not player.powers[pw_carry]
-		--and not P_IsObjectOnGround(mo)
-		and leveltime>TICRATE*5/4
 	)
 	
 	local defaultguardtext = (B.Exiting or B.Timeout) and "Salute" or "Guard"
@@ -484,13 +466,66 @@ B.RingsHUD = function(v, player, cam)
 	end*/
 	patch = v.cachePatch("PARRYBT")
 	flags = $ | V_HUDTRANS
+
+	if CV.parrytoggle.value == 2 then
+		y=$-32
+
+		if guardtext == "\x82Guard" then
+			guardtext = "Guard"
+		end
+
+		local patch = "HUD_SHLD"
+		if player.shieldstun then
+			patch = "HUD_SBRK"
+			guardtext = ""
+		elseif player.canstunbreak < 0 or (player.tumble and player.tumble_nostunbreak) then
+			patch = "HUD_SHNO"
+			guardtext = ""
+		elseif not (P_IsObjectOnGround(mo) or mo.eflags & MFE_JUSTHITFLOOR) then
+			if guardtext == "Guard" then
+				guardtext = B.CanDodge(player) and "Air dodge" or ""
+			end
+			patch = (B.CanDodge(player) or player.intangible)  and "HUD_DODG" or "HUD_DONO"
+		elseif player.shielding or not (canguard) then
+			guardtext = ""
+			if not canguard then
+				patch = "HUD_SHNO"
+			end
+		end
+		patch = v.cachePatch($)
+		local scale = FRACUNIT
+		local color
+		local percent
+		local exceed = max(0,player.shield-player.maxshield)
+		local falloff = player.shieldfalloff or 0
+		local maxshield = Lumy_Shield.CV_maxshield.value
+		--full
+		color = v.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
+		v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtrans, color)
+		--damaged
+		color = v.getColormap(TC_DEFAULT, SKINCOLOR_RED)
+		percent = FU - min(FU, FixedDiv(player.shield, maxshield))
+		percent = max(0, $)
+		v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)
+		--depleted
+		color = v.getColormap(TC_DEFAULT, player.shield < maxshield/2 and SKINCOLOR_DARKCRIMSON or SKINCOLOR_CARBON)
+		percent = FU - min(FU, FixedDiv(player.shield+(player.shieldfalloff or 0), maxshield))
+		percent = max(0, $)
+		v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)
+		
+		if not minimal_hud then
+			v.drawString(x+patch.width,y+32-10,guardtext,flags&~V_YELLOWMAP,"thin")
+		end
+		return
+	end
+
 	if (canguard or guardoverride) and not (minimal_hud) then
 		v.draw(x-5,y-1,patch,flags)
 		v.drawString(x+7,y,guardtext,flags,"thin")
 	end
 
 	--AIR DODGE
-	if candodge then
+	if B.CanDodge(player) then
 		if P_IsObjectOnGround(mo) and not (minimal_hud) then
 			y = $-9
 		end

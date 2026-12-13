@@ -67,7 +67,9 @@ B.ActionHUD=function(v, player, cam)
 			local patch = v.cachePatch("PRAYBT")
 			v.draw(xoffset+1,yoffset+10-1,patch,flags)
 		end
-		return
+		if not (player.shielding) then
+			return
+		end
 	end
 	
 	--Action 1 text
@@ -196,8 +198,17 @@ B.ActionHUD=function(v, player, cam)
 	textcolor = "\x80"
 	if guardoverride then
 		text = player.guardtext
-	elseif P_IsObjectOnGround(player.mo) and canguard then
-		text = "Guard"
+	elseif P_IsObjectOnGround(player.mo) and (canguard or player.shielding) then
+		if CV.parrytoggle.value == 1 then
+			text = "Guard"
+		else
+			local scale = FRACUNIT
+			local meter = v.cachePatch("GUARDBAR")
+			v.draw(xoffset+1,yoffset-1,patch,flags)
+			v.drawScaled((xoffset+10)*FU, yoffset*FU, scale, meter, flags, v.getColormap(TC_RAINBOW, SKINCOLOR_BLACK))
+			local percent = FixedDiv(player.shield, player.maxshield)
+			v.drawCropped((xoffset+10)*FU, yoffset*FU, scale, scale, meter, flags, nil, 0, 0, meter.width*percent, meter.height*scale)
+		end
 	elseif candodge then
 		text = "Air Dodge"
 		if player.dodgecooldown then

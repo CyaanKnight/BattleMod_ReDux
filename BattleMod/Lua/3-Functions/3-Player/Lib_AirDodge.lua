@@ -6,6 +6,28 @@ local dodge_endlag = TICRATE
 local dodge_momz = 5
 local dodge_thrust = 15
 
+B.CanDodge = function(player)
+	local mo = player.mo
+	return (CV.Guard.value)
+		and player.canguard
+		and mo.state != S_PLAY_PAIN
+		and mo.state != S_PLAY_STUN
+		and player.airdodge == 0
+		and player.playerstate == PST_LIVE
+		and not player.exiting
+		and not player.actionstate
+		and not player.climbing
+		and not player.armachargeup
+		and not player.powers[pw_tailsfly]
+		and not player.isjettysyn
+		and not player.revenge
+		and not player.powers[pw_nocontrol]
+		and not player.powers[pw_carry]
+		and not P_IsObjectOnGround(mo)
+		and not mo.temproll
+		and leveltime>TICRATE*5/4
+end
+
 B.AirDodge = function(player)
 	if not (CV.airtoggle.value and player and player.valid and player.mo and player.mo.valid)
 		return
@@ -20,24 +42,7 @@ B.AirDodge = function(player)
 		--if unsafe_dodge is true, intangible_time won't do anything
 	end
 	
-	if B.ButtonCheck(player, player.battleconfig_guard) == 1
-		and (CV.Guard.value)
-		and player.canguard
-		and player.mo.state != S_PLAY_PAIN
-		and player.mo.state != S_PLAY_STUN
-		and player.airdodge == 0
-		and player.playerstate == PST_LIVE
-		and not player.exiting
-		and not player.actionstate
-		and not player.climbing
-		and not player.armachargeup
-		and not player.powers[pw_tailsfly]
-		and not player.isjettysyn
-		and not player.revenge
-		and not player.powers[pw_nocontrol]
-		and not player.powers[pw_carry]
-		and not P_IsObjectOnGround(mo)
-		and not mo.temproll
+	if B.ButtonCheck(player, player.battleconfig_guard) == 1 and B.CanDodge(player) then
 		
 		local dodgecam = player.battleconfig_dodgecamera
 		local deadzone = (R_PointToDist2(0, 0, player.cmd.forwardmove, player.cmd.sidemove) <= 10)

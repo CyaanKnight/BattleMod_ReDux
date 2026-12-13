@@ -50,19 +50,7 @@ mobjinfo[MT_THROWNBOUNCE].shielddamage = 10
 mobjinfo[MT_THROWNEXPLOSION].shielddamage = 55
 mobjinfo[MT_THROWNGRENADE].shielddamage = 35
 
---client, save-able options
-S.CCV_x = CV_RegisterVar{
-	name = "shield_x",
-	flags = CV_SHOWMODIF,
-	PossibleValue = {MIN = -999, MAX = 999},
-	defaultvalue = 0,
-}
-S.CCV_y = CV_RegisterVar{
-	name = "shield_y",
-	flags = CV_SHOWMODIF,
-	PossibleValue = {MIN = -999, MAX = 999},
-	defaultvalue = 0,
-}
+--client, save-able option
 S.CCV_sfx = CV_RegisterVar{
 	name = "shield_sfx",
 	flags = CV_SHOWMODIF,
@@ -608,42 +596,14 @@ S.shieldMeter = function(d, p)
 		return
 	end
 	if p and p.shield != nil and p.maxshield != nil and p.mo and p.mo.valid and not (p.dontUseShield or p.isjettysyn or p.iseggrobo) then
-		local exceed = max(0,p.shield-p.maxshield)
-		local falloff = p.shieldfalloff or 0
-		local patch = d.cachePatch("HUD_SHLD")
-
-		local x = S.CCV_x.value+4
-		local y = S.CCV_y.value+186-(patch.height/2)
-		--shake
-		local shieldbroken = p.shieldstun and not(p.mo.state == S_PLAY_SHIELDSTUN)
-		if shieldbroken or p.shieldshake then
-			x = $ + d.RandomRange(-shakeintensity, shakeintensity)
-			y = $ + d.RandomRange(-shakeintensity, shakeintensity)
-		end
-
-		local scale = FRACUNIT/3
-		local color
-		local percent
-		--full
-		color = d.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
-		d.drawScaled(x*FU, y*FU, scale, patch, commonFlags, color)
-		--damaged
-		color = d.getColormap(TC_DEFAULT, SKINCOLOR_RED)
-		percent = FU - min(FU, FixedDiv(p.shield, S.CV_maxshield.value))
-		percent = max(0, $)
-		d.drawCropped(x*FU, y*FU, scale, scale, patch, commonFlags, color, 0, 0, patch.width*FU, patch.height*percent)
-		--depleted
-		color = d.getColormap(TC_DEFAULT, SKINCOLOR_CARBON)
-		percent = FU - min(FU, FixedDiv(p.shield+(p.shieldfalloff or 0), S.CV_maxshield.value))
-		percent = max(0, $)
-		d.drawCropped(x*FU, y*FU, scale, scale, patch, commonFlags, color, 0, 0, patch.width*FU, patch.height*percent)
+		
 	end
 end
 hud.add(S.shieldMeter, "game")
 
 --commands
 COM_AddCommand("shieldmod", function(player, ...)
-	CONS_Printf(player, color+" Client commands: \128shieldmod shield_button shield_x shield_y shield_config shield_sfx")
+	CONS_Printf(player, color+" Client commands: \128shieldmod shield_button shield_config shield_sfx")
 	CONS_Printf(player, color+" Admin commands: \128sh_enabled sh_draindelay sh_regendelay sh_hitpenalty sh_tapcost sh_cooldown sh_inv sh_breakstun sh_hitstun sh_strbonus sh_perfect sh_max sh_selfbreak sh_omnishield sh_pity")
 end)
 
