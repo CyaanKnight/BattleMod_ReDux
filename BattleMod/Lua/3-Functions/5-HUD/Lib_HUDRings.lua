@@ -468,7 +468,7 @@ B.RingsHUD = function(v, player, cam)
 	flags = $ | V_HUDTRANS
 
 	if CV.parrytoggle.value == 2 then
-		y=$-32
+		y=$-24
 		local maxshield = Lumy_Shield.CV_maxshield.value
 		local danger_threshold = maxshield/2
 
@@ -521,7 +521,7 @@ B.RingsHUD = function(v, player, cam)
 		v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)
 		
 		if not minimal_hud then
-			v.drawString(x+patch.width,y+32-10,guardtext,flags&~V_YELLOWMAP,"thin")
+			v.drawString(x+patch.width,y+15,guardtext,flags&~V_YELLOWMAP,"thin")
 		end
 		return
 	end
