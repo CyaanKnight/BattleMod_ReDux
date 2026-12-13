@@ -149,6 +149,12 @@ S.CV_pity = CV_RegisterVar{
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = -999, MAX = 999}
 }
+S.CV_pushback = CV_RegisterVar{
+	name = "sh_pushback",
+	defaultvalue = 6, --knockback from blocking something and attacking a blocking player
+	flags = CV_NETVAR,
+	PossibleValue = {MIN = -999, MAX = 999}
+}
 
 --functions to make stuff easier
 S.resetPlayerVars = function(player)
@@ -567,6 +573,16 @@ S.doShield = function(target,inflictor,source,damage,damagetype)
 			sh.colorized = true
 			sh.color = p1.mo.color
 			sh.blendmode = AST_ADD or nil
+		end
+
+		--pushback
+		if inflictor then
+			local angle = R_PointToAngle2(p1.mo.x, p1.mo.y, inflictor.x, inflictor.y)
+			P_Thrust(p1.mo, angle + ANGLE_180, S.CV_pushback.value*FRACUNIT)
+
+			if p2 or inflictor.flags & MF_MISSILE then
+				P_Thrust(inflictor, angle, S.CV_pushback.value*FRACUNIT)
+			end
 		end
 		return false
 	end
