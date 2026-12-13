@@ -25,7 +25,14 @@ function A_DoSuperOn(actor)
         return
     end
 
-    B.DoSuperOn(player)
+    if player.gotflag or player.gotcrystal then
+        player.powers[pw_shield] = SH_PITY
+        P_SpawnShieldOrb(player)
+        S_StartSound(nil, sfx_cdfm31, player)
+        P_GivePlayerRings(player, 50)
+    else
+        B.DoSuperOn(player)
+    end
 end
 
 states[S_SUPER_BOX] = {SPR_TVSU, 0, 2, NULL, 0, 0, S_BOX_FLICKER, 0}
