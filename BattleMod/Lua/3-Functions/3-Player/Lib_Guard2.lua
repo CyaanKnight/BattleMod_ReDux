@@ -298,9 +298,12 @@ S.renderShield = function(player) --visuals
 		local maxs = player.maxshield or 100
 		local size = FixedMul(player.shieldscale, (pmo.scale/maxs) * max(1,player.shield))
 		size = $*3/2
-		local zoff = (pmo.height/3) - FixedMul(FixedDiv(size, player.shieldscale), pmo.height*2/7)
+		local zoff = (pmo.height/3) - FixedMul(FixedDiv(size, player.shieldscale), pmo.height*2/7 * P_MobjFlip(pmo))
+		if P_MobjFlip(pmo) < 0 then
+			zoff = $ + pmo.height/2
+		end
 		if not (player.shieldbarrier and player.shieldbarrier.valid) then
-			player.shieldbarrier = P_SpawnMobjFromMobj(pmo, 0, 0, zoff, MT_GUARDORB)
+			player.shieldbarrier = P_SpawnMobj(pmo.x, pmo.y, pmo.z + zoff, MT_GUARDORB)
 			if player.shieldbarrier and player.shieldbarrier.valid then
 				player.shieldbarrier.scale = size
 				player.shieldbarrier.dispoffset = $+1
