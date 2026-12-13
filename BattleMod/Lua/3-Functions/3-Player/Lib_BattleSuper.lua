@@ -3,9 +3,6 @@ local B = CBW_Battle
 
 -- "Super" form unrelated to in-game Chaos Emeralds
 
---If not set to "default", supermusic overrides the default music
-local supermusic = "default"
-
 local SUPER_TIME = TICRATE*20
 
 -- ### Skin Definitions
@@ -21,10 +18,10 @@ local SUPER_TIME = TICRATE*20
 -- ### Object Variables
 
 -- mo.battle_superstate - int
-rawset(_G, "SS_NORMAL", 0) -- SS_NORMAL = 0, player is not super
-rawset(_G, "SS_TRNS", 1) -- SS_TRNS   = 1, player is transforming
-rawset(_G, "SS_MID", 2) -- SS_MID    = 2, player has just transformed, but the animation isn't over
-rawset(_G, "SS_SUPER", 3) -- SS_SUPER  = 3, player has transformed and is now super
+-- SS_NORMAL = 0, player is not super
+-- SS_TRNS   = 1, player is transforming
+-- SS_MID    = 2, player has just transformed, but the animation isn't over
+-- SS_SUPER  = 3, player has transformed and is now super
 
 -- mo.battle_super - int
 -- If positive, player is super
