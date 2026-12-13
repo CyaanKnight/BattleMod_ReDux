@@ -485,7 +485,7 @@ B.RingsHUD = function(v, player, cam)
 			guardtext = ""
 		elseif not (P_IsObjectOnGround(mo) or mo.eflags & MFE_JUSTHITFLOOR) then
 			if guardtext == "Guard" then
-				guardtext = (B.CanDodge(player) and player.shield >= 45) and "Air dodge" or ""
+				guardtext = (B.CanDodge(player) and player.shield >= CV.dodgecost.value) and "Air dodge" or ""
 			end
 			patch = (B.CanDodge(player) or player.intangible)  and "HUD_DODG" or "HUD_DONO"
 		elseif player.shielding or not (canguard) then

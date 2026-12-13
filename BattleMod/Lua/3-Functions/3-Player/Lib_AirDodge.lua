@@ -12,7 +12,7 @@ B.CanDodge = function(player)
 		and player.canguard
 		and mo.state != S_PLAY_PAIN
 		and mo.state != S_PLAY_STUN
-		and (CV.parrytoggle.value == 2 or player.airdodge == 0)
+		and ((CV.parrytoggle.value == 2 and CV.airtoggle.value == 2) or player.airdodge == 0)
 		and player.playerstate == PST_LIVE
 		and not player.exiting
 		and not player.actionstate
@@ -28,7 +28,6 @@ B.CanDodge = function(player)
 		and leveltime>TICRATE*5/4
 end
 
-local dodgecost = 45 --todo: transform this into a cvar maybe?
 B.AirDodge = function(player)
 	if not (CV.airtoggle.value and player and player.valid and player.mo and player.mo.valid)
 		return
@@ -50,7 +49,7 @@ B.AirDodge = function(player)
 	local dodgetrigger = false
 	if B.ButtonCheck(player, player.battleconfig_guard) == 1 then
 		if B.CanDodge(player) then
-			if (CV.parrytoggle.value == 2 and player.shield < dodgecost) then
+			if (CV.parrytoggle.value == 2 and player.shield < CV.dodgecost.value) then
 				player.shieldshake = TICRATE/5
 				S_StartSoundAtVolume(mo, sfx_s3kd7s, 125)
 			else
@@ -78,8 +77,8 @@ B.AirDodge = function(player)
 		player.airdodge_spin = ANGLE_90 + ANG10
 
 		if CV.parrytoggle.value == 2 then
-			player.shield = max(1, $-dodgecost)
-			player.shieldfalloff = dodgecost
+			player.shield = max(1, $-CV.dodgecost.value)
+			player.shieldfalloff = CV.dodgecost.value
 			player.shieldshake = intangible_time_real
 		else
 			if not(player.dodgecooldown)

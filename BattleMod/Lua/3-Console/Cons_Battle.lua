@@ -109,7 +109,7 @@ CV.airtoggle = CV_RegisterVar{
 	name = "battle_airdodge",
 	defaultvalue = 1,
 	flags = CV_NETVAR,
-	PossibleValue = {Off = 0, On = 1}
+	PossibleValue = {Off = 0, On = 1, SuperOn = 2}
 }
 
 CV.dodgetime = CV_RegisterVar{
@@ -117,6 +117,13 @@ CV.dodgetime = CV_RegisterVar{
 	defaultvalue = 5,
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = 0, MAX = 10}
+}
+
+CV.dodgecost = CV_RegisterVar{
+	name = "battle_dodgecost",
+	defaultvalue = 45,
+	flags = CV_NETVAR,
+	PossibleValue = {MIN = 0, MAX = 9999}
 }
 
 CV.StartRings = CV_RegisterVar{
