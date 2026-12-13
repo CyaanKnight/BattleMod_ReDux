@@ -38,6 +38,7 @@ B.HUDRoulette = {}
 B.RightTeam_Info = {}
 B.LeftTeam_Info = {}
 B.RandomTeamBlacklist = {}
+B.TeamHUDInfo = {}
 
 B.GametypeIDtoIdentifier = {}
 
@@ -68,6 +69,28 @@ B.AddBattleGametype = function(tabl)
 	if not(randomteams) then
 		B.RandomTeamBlacklist[id] = true
 	end
+
+	-- Custom information for team HUD stuff
+	local teamHUD = {
+		"border_type",
+		"border_xoffset",
+		"border_yoffset",
+		"icon_scale"
+	}
+
+
+	B.TeamHUDInfo[id] = {}
+
+	for i = 1, #teamHUD do
+		local field = teamHUD[i]
+
+		if tabl[field] then
+			B.TeamHUDInfo[id][field] = tabl[field]
+		end
+	end
+
+
+
 
 	local pointlimit
 	local timelimit
@@ -204,6 +227,10 @@ B.AddBattleGametype({
 	rules = GTR_OVERTIME|GTR_STARTCOUNTDOWN|GTR_RESPAWNDELAY|GTR_PITYSHIELD|GTR_TEAMS|GTR_SPECTATORS|GTR_POINTLIMIT|GTR_TIMELIMIT|GTR_SPAWNINVUL|GTR_DEATHPENALTY|GTR_DEATHMATCHSTARTS|GTR_HURTMESSAGES,
 	rankingtype = GT_TEAMMATCH,
 	intermissiontype = int_teammatch,
+	border_type = nil, --Will use "TEAM_ARENA" border by default
+	border_xoffset = nil,
+	border_yoffset = nil,
+	icon_scale = nil,
 	defaultpointlimit = 0,
 	defaulttimelimit = 4,
 	headerleftcolor = 150,
@@ -232,6 +259,10 @@ B.AddBattleGametype({
 	rules = GTR_OVERTIME|GTR_LIVES|GTR_STARTCOUNTDOWN|GTR_RESPAWNDELAY|GTR_TEAMS|GTR_PITYSHIELD|GTR_SPECTATORS|GTR_POINTLIMIT|GTR_TIMELIMIT|GTR_SPAWNINVUL|GTR_DEATHPENALTY|GTR_DEATHMATCHSTARTS|GTR_HURTMESSAGES,
 	rankingtype = GT_TEAMMATCH,
 	intermissiontype = int_teammatch,
+	border_type = "TEAM_SURVIVAL",
+	border_xoffset = -6,
+	border_yoffset = -2,
+	icon_scale = (FU/2)+(FU/4),
 	defaultpointlimit = 0,
 	defaulttimelimit = 4,
 	headerleftcolor = 150,
@@ -260,6 +291,10 @@ B.AddBattleGametype({
 	rules = GTR_OVERTIME|GTR_TEAMFLAGS|GTR_STARTCOUNTDOWN|GTR_RESPAWNDELAY|GTR_PITYSHIELD|GTR_TEAMS|GTR_SPECTATORS|GTR_POINTLIMIT|GTR_TIMELIMIT|GTR_SPAWNINVUL|GTR_DEATHPENALTY|GTR_DEATHMATCHSTARTS|GTR_HURTMESSAGES,
 	rankingtype = GT_TEAMMATCH,
 	intermissiontype = int_teammatch,
+	border_type = "TEAM_ZC",
+	border_xoffset = nil,
+	border_yoffset = nil,
+	icon_scale = nil,
 	defaultpointlimit = 3,
 	defaulttimelimit = 5,
 	headerleftcolor = 37,
@@ -288,6 +323,10 @@ B.AddBattleGametype({
 	rules = GTR_OVERTIME|GTR_STARTCOUNTDOWN|GTR_RESPAWNDELAY|GTR_PITYSHIELD|GTR_TEAMS|GTR_SPECTATORS|GTR_POINTLIMIT|GTR_TIMELIMIT|GTR_SPAWNINVUL|GTR_DEATHPENALTY|GTR_DEATHMATCHSTARTS|GTR_HURTMESSAGES|GTR_TEAMFLAGS,
 	rankingtype = GT_TEAMMATCH,
 	intermissiontype = int_ctf,
+	border_type = "TEAM_WT",
+	border_xoffset = -3,
+	border_yoffset = -1,
+	icon_scale = (FU/2)+(FU/7),
 	defaultpointlimit = 8,
 	defaulttimelimit = 5,
 	headerleftcolor = 37,
@@ -319,6 +358,10 @@ B.AddBattleGametype({
     rules = GTR_OVERTIME|GTR_STARTCOUNTDOWN|GTR_RESPAWNDELAY|GTR_PITYSHIELD|GTR_TEAMS|GTR_SPECTATORS|GTR_POINTLIMIT|GTR_TIMELIMIT|GTR_SPAWNINVUL|GTR_DEATHPENALTY|GTR_DEATHMATCHSTARTS|GTR_HURTMESSAGES|GTR_TEAMFLAGS,
     rankingtype = GT_CTF,
 	intermissiontype = int_ctf,
+	border_type = "TEAM_RUBY",
+	border_xoffset = -4,
+	border_yoffset = -2,
+	icon_scale = (FU/2)+(FU/6),
 	defaultpointlimit = 5,
 	defaulttimelimit = 5,
     headerleftcolor = 37,

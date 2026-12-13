@@ -286,6 +286,8 @@ end
 local function cctf_hud(v, p, cam)
 	update_pos(p)
 
+	local teamhud = B.TeamHUDInfo[gametype]
+
 	local patch_flags = V_HUDTRANS|V_PERPLAYER|V_SNAPTOTOP
 
 	-- Blue flag
@@ -319,14 +321,16 @@ local function cctf_hud(v, p, cam)
 	local bicon
 	local ricon
 
-	local icon_scale = FRACUNIT/2
+	local icon_scale = teamhud.icon_scale or (FRACUNIT/2)
 	local flag_scale = FRACUNIT-(FRACUNIT/4)
 
 	local xoffset = -6
 	local yoffset = -10
 
-	local xoffset_border = 0
-	local yoffset_border = 0
+	local xoffset_border = teamhud.border_xoffset or 0
+	local yoffset_border = teamhud.border_yoffset or 0
+
+	local border = (teamhud.border_type) or "TEAM_ARENA"
 
 	local BICO_POS_X = BFLG_POS_X
 	local BICO_POS_Y = BFLG_POS_Y
@@ -340,30 +344,10 @@ local function cctf_hud(v, p, cam)
 	local blue_iconcolor = v.getColormap(TC_DEFAULT, B.GetIconColor(2))
 	local red_iconcolor = v.getColormap(TC_DEFAULT, B.GetIconColor(1))
 
-	local border = "TEAM_"
 	local flags = false
 
 	if F.IsCTFMode() then
 		flags = true
-	elseif B.RubyGametype() then
-		icon_scale = $+(FRACUNIT/6)
-		xoffset_border = $-4
-		yoffset_border = $-2
-		border = $+"RUBY"
-	elseif B.DiamondGametype() then
-		icon_scale = $+(FRACUNIT/7)
-		xoffset_border = $-3
-		yoffset_border = $-1
-		border = $+"WT"
-	elseif B.CPGametype() then
-		border = $+"ZC"
-	elseif G_GametypeUsesLives() then
-		icon_scale = $+(FRACUNIT/4)
-		xoffset_border = $-6
-		yoffset_border = $-2
-		border = $+"SURVIVAL"
-	else
-		border = $+"ARENA"
 	end
 
 	bicon, ricon = v.cachePatch(border), v.cachePatch(border)

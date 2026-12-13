@@ -28,37 +28,19 @@ B.CustomIntermissionEmblems = function(v)
     local right_color = v.getColormap(0, B.GetFlagColor(1))
     local right_iconcolor = v.getColormap(0, B.GetIconColor(1))
 
-    local border = "TEAM_"
 
-    local icon_scale = FRACUNIT/2
+    local teamhud = B.TeamHUDInfo[gametype]
+
+    local border = (teamhud.border_type) or "TEAM_ARENA"
+
+    local icon_scale = teamhud.icon_scale or (FRACUNIT/2)
 	local flag_scale = FRACUNIT-(FRACUNIT/4)
 
 	local xoffset = -6
 	local yoffset = -10
 
-	local xoffset_border = 0
-	local yoffset_border = 0
-
-    if B.RubyGametype() then
-		icon_scale = $+(FRACUNIT/6)
-		xoffset_border = $-4
-		yoffset_border = $-2
-		border = $+"RUBY"
-	elseif B.DiamondGametype() then
-		icon_scale = $+(FRACUNIT/7)
-		xoffset_border = $-3
-		yoffset_border = $-1
-		border = $+"WT"
-	elseif B.CPGametype() then
-		border = $+"ZC"
-	elseif (gametype == GT_SURVIVAL) or (gametype == GT_TEAMSURVIVAL) then
-		icon_scale = $+(FRACUNIT/4)
-		xoffset_border = $-6
-		yoffset_border = $-2
-		border = $+"SURVIVAL"
-	else
-		border = $+"ARENA"
-	end
+	local xoffset_border = teamhud.border_xoffset or 0
+	local yoffset_border = teamhud.border_yoffset or 0
 
     local frame = v.cachePatch(border)
 
