@@ -89,7 +89,7 @@ end
 
 F.TouchFlag = function(mo, pmo)
 	local player = pmo.player
-	if (mo.intangibletime == nil) or mo.intangibletime > 0 then
+	if (mo.intangibletime == nil) or mo.intangibletime > 0 or player.intangible then
 		return true
 	end
 	if not mo.fuse then
