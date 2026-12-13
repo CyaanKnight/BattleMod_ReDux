@@ -471,7 +471,7 @@ S.doShield = function(target,inflictor,source,damage,damagetype)
 	
 	if not p1 then return end --just to be extra sure ig
 	
-	--guard cases
+	--guard cases (how ironic)
 	if (p1 and p2 and CBW_Battle and CBW_Battle.MyTeam(p1,p2) and CV_FindVar("friendlyfire").value < 1) then return end
 	if S.CV_omnishield.value == 0 and not (target.player and (inflictor or source) and p2) and not (CBW_Battle and source and source.type == MT_SPARRINGDUMMY) then return end --target and source weren't players
 	if (p2 and p2.isjettysyn == true) or p1.powers[pw_flashing] then return end --preventing taking shielddmg from the same attacks too quickly
