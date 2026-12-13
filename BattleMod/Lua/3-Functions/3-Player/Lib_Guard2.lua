@@ -426,7 +426,11 @@ S.ThinkFrame = function()
 			--not shielding; start regen when cooldown is over
 			local canregen = pmo and P_IsObjectOnGround(pmo)
 			local cantregen = player.shieldcooldown or player.tumble
-			if pmo and pmo.valid and (canregen) and (leveltime % S.CV_regen.value == 0) and not (cantregen)
+			local regentics = S.CV_regen.value
+			if player.dodgecooldown then
+				regentics = $*2
+			end
+			if pmo and pmo.valid and (canregen) and (leveltime % regentics == 0) and not (cantregen)
 				if player.shield < player.maxshield then S.changeShield(player, 1) end
 			end
 			--just released shield; apply some parry frames

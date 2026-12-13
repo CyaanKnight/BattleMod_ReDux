@@ -80,6 +80,7 @@ B.AirDodge = function(player)
 			player.shield = max(1, $-CV.dodgecost.value)
 			player.shieldfalloff = CV.dodgecost.value
 			player.shieldshake = intangible_time_real
+			player.dodgecooldown = ($ and $ or 0) + (CV.dodgetime.value*TICRATE)
 		else
 			if not(player.dodgecooldown)
 				player.safedodge = 1
