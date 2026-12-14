@@ -39,6 +39,7 @@ B.AirDodge = function(player)
 	local unsafe_dodge = player.safedodge and player.safedodge < 0
 
 	if CV.parrytoggle.value == 2 then -- use guard meter instead of cooldowns
+		player.safedodge = 1
 		safe_dodge = not (player.gotflagdebuff)
 		unsafe_dodge = false
 	elseif not (safe_dodge) then
@@ -128,7 +129,7 @@ B.AirDodge = function(player)
 		local dodge_momz_real = dodge_momz*mo.scale/B.WaterFactor(mo)
 		local dodge_thrust_real = mo.scale*dodge_thrust
 		if player.gotflagdebuff
-			player.safedodge = -1
+			--player.safedodge = -1
 			dodge_thrust_real = $ * 3/4
 			dodge_momz_real = $ / 2
 		end
