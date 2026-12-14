@@ -488,7 +488,7 @@ B.RingsHUD = function(v, player, cam)
 				guardtext = (B.CanDodge(player) and player.shield >= CV.dodgecost.value) and "Air dodge" or ""
 			end
 			patch = (B.CanDodge(player) or player.intangible)  and "HUD_DODG" or "HUD_DONO"
-		elseif player.shielding or not (canguard) then
+		elseif player.shielding or player.shieldcooldown or not (canguard) then
 			guardtext = ""
 			if not canguard then
 				patch = "HUD_SHNO"
@@ -508,7 +508,12 @@ B.RingsHUD = function(v, player, cam)
 		end
 		--full
 		color = v.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
-		v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtrans, color)
+		if player.shieldcooldown then
+			local flags_hudtranshalf = (flags_hudtrans &~ V_HUDTRANS)|V_HUDTRANSHALF
+			v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtranshalf, color)
+		else
+			v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtrans, color)
+		end
 		--damaged
 		local th = CV.FindVar("translucenthud")
 		if not (th and th.value <= 5) then
