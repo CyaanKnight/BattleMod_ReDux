@@ -471,6 +471,7 @@ B.RingsHUD = function(v, player, cam)
 		y=$-24
 		local maxshield = Lumy_Shield.CV_maxshield.value
 		local danger_threshold = maxshield/2
+		local th = CV.FindVar("translucenthud")
 
 		if guardtext == "\x82Guard" then
 			guardtext = "Guard"
@@ -487,7 +488,10 @@ B.RingsHUD = function(v, player, cam)
 			if guardtext == "Guard" then
 				guardtext = (B.CanDodge(player) and player.shield >= CV.dodgecost.value) and "Air dodge" or ""
 			end
-			patch = (B.CanDodge(player) or player.intangible)  and "HUD_DODG" or "HUD_DONO"
+			patch = (B.CanDodge(player) or player.intangible) and "HUD_DODG" or "HUD_DONO"
+			if th and th.value < 7 and player.shield < CV.dodgecost.value then
+				Patch = "HUD_DONO"
+			end
 		elseif player.shielding or player.shieldcooldown or not (canguard) then
 			guardtext = ""
 		end
@@ -505,14 +509,13 @@ B.RingsHUD = function(v, player, cam)
 		end
 		--full
 		color = v.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
-		if player.shieldcooldown then
+		if player.shieldcooldown or (B.CanDodge(player) and player.shield < CV.dodgecost.value) then
 			local flags_hudtranshalf = (flags_hudtrans &~ V_HUDTRANS)|V_HUDTRANSHALF
 			v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtranshalf, color)
 		else
 			v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtrans, color)
 		end
 		--damaged
-		local th = CV.FindVar("translucenthud")
 		if not (th and th.value <= 5) then
 			color = v.getColormap(TC_DEFAULT, SKINCOLOR_RED)
 			percent = FU - min(FU, FixedDiv(player.shield, maxshield))
