@@ -390,9 +390,17 @@ B.DoPlayerTumble = function(player, time, angle, thrust, force, nostunbreak, stu
 	if not (mo and mo.valid) then
 		return
 	end
-	if player.nodamage or player.powers[pw_invulnerability] then
+	if player.nodamage or player.powers[pw_invulnerability] or player.shielding then
 		if P_IsObjectOnGround(mo) then
 			P_SetObjectMomZ(mo, 0)
+		end
+		local S = Lumy_Shield
+		if S and player.shielding then
+			local dmg = S.CV_hitpenalty.value
+			player.shieldfalloff = min(dmg, player.shield)
+			S.changeShield(player, -dmg)
+			S.doShieldHitVfx(player)
+			S_StartSound(mo, sfx_grdhit)
 		end
 		return
 	end

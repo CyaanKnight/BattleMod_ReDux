@@ -493,6 +493,25 @@ S.ThinkFrame = function()
 end
 addHook("ThinkFrame", S.ThinkFrame)
 
+S.doShieldHitVfx = function(player)
+	local pmo = player.mo
+	local maxs = player.maxshield or 100
+	local size = (pmo.scale/maxs) * player.shield
+	local zoff = (pmo.height/2)-(size*((pmo.height/2)/FRACUNIT)) --omg
+	local sh = P_SpawnMobj(pmo.x, pmo.y, pmo.z + zoff, MT_THOK)
+	if sh and sh.valid then
+		sh.sprite = SPR_GSHI
+		sh.frame = F|FF_TRANS90
+		sh.scale = size
+		sh.destscale = (player.shieldscale+size)+(pmo.scale*2)
+		sh.scalespeed = sh.destscale/sh.tics
+		sh.target = pmo
+		sh.colorized = true
+		sh.color = pmo.color
+		sh.blendmode = AST_ADD or nil
+	end
+end
+
 --if player would be damaged during shield
 S.doShield = function(target,inflictor,source,damage,damagetype)
 	if not (target and target.valid) return end
@@ -581,21 +600,7 @@ S.doShield = function(target,inflictor,source,damage,damagetype)
 		end
 		
 		--vfx
-		local maxs = p1.maxshield or 100
-		local size = (p1.mo.scale/maxs) * p1.shield
-		local zoff = (p1.mo.height/2)-(size*((p1.mo.height/2)/FRACUNIT)) --omg
-		local sh = P_SpawnMobj(p1.mo.x, p1.mo.y, p1.mo.z + zoff, MT_THOK)
-		if sh and sh.valid then
-			sh.sprite = SPR_GSHI
-			sh.frame = F|FF_TRANS90
-			sh.scale = size
-			sh.destscale = (p1.shieldscale+size)+(p1.mo.scale*2)
-			sh.scalespeed = sh.destscale/sh.tics
-			sh.target = p1.mo
-			sh.colorized = true
-			sh.color = p1.mo.color
-			sh.blendmode = AST_ADD or nil
-		end
+		S.doShieldHitVfx(p1)
 
 		--pushback
 		if inflictor then
