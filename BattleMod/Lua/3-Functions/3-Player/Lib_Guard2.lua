@@ -157,6 +157,12 @@ S.CV_pushback = CV_RegisterVar{
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = -999, MAX = 999}
 }
+S.CV_lag = CV_RegisterVar{
+	name = "sh_endlag",
+	defaultvalue = 3, --vulnerable frames after letting go of shield
+	flags = CV_NETVAR,
+	PossibleValue = {MIN = 0, MAX = 35}
+}
 
 --functions to make stuff easier
 S.resetPlayerVars = function(player)
@@ -438,6 +444,11 @@ S.ThinkFrame = function()
 			player.shielding = $+1
 			player.skidtime = 0
 			player.weapondelay = $+1
+			--spin cancelling nerf
+			if player.pflags & PF_SPINNING and B and S.CV_lag.value then
+				local ang = R_PointToAngle2(0,0,-pmo.momx,-pmo.momy)
+				B.DoPlayerFlinch(player, S.CV_lag.value*10, ang, -player.speed/2, false)
+			end
 		else
 			--not shielding; start regen when cooldown is over
 			local canregen = pmo and P_IsObjectOnGround(pmo)
@@ -449,13 +460,14 @@ S.ThinkFrame = function()
 			if pmo and pmo.valid and (canregen) and (leveltime % regentics == 0) and not (cantregen)
 				if player.shield < player.maxshield then S.changeShield(player, 1) end
 			end
-			--just released shield; apply some parry frames
+			--just released shield; apply some parry frames and lag
 			if player.shielding then
 				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdoff or sfx_grdofu)
 				player.shieldcooldown = S.CV_cooldown.value
 				if S.CV_perfect.value and not (player.shieldfalloff) then
 					player.perfecttics = S.CV_perfect.value
 				end
+				player.powers[pw_nocontrol] = max($,S.CV_lag.value)
 			elseif pmo and pmo.sprite2 == SPR2_TRNS and player.playerstate == PST_LIVE and player.shieldcooldown and not player.powers[pw_super] then
 				pmo.sprite2 = SPR2_STND
 				pmo.state = S_PLAY_WALK

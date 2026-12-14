@@ -490,9 +490,6 @@ B.RingsHUD = function(v, player, cam)
 			patch = (B.CanDodge(player) or player.intangible)  and "HUD_DODG" or "HUD_DONO"
 		elseif player.shielding or player.shieldcooldown or not (canguard) then
 			guardtext = ""
-			if not canguard then
-				patch = "HUD_SHNO"
-			end
 		end
 		patch = v.cachePatch($)
 		local scale = FRACUNIT
