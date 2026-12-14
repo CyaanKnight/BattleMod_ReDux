@@ -87,8 +87,3 @@ function A_RecycleShields(actor)
 end
 
 states[S_RECYCLER_ICON2].action = A_RecycleShields
-
-COM_AddCommand("s", function(player)
-
-    P_SpawnMobjFromMobj(player.mo,0,0,0,MT_RECYCLER_BOX)
-end)
