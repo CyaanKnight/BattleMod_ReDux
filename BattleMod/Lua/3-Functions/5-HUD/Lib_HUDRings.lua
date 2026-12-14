@@ -510,12 +510,16 @@ B.RingsHUD = function(v, player, cam)
 		color = v.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
 		v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtrans, color)
 		--damaged
-		color = v.getColormap(TC_DEFAULT, SKINCOLOR_RED)
-		percent = FU - min(FU, FixedDiv(player.shield, maxshield))
-		percent = max(0, $)
-		v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)
+		local th = CV.FindVar("translucenthud")
+		if not (th and th.value <= 5) then
+			color = v.getColormap(TC_DEFAULT, SKINCOLOR_RED)
+			percent = FU - min(FU, FixedDiv(player.shield, maxshield))
+			percent = max(0, $)
+			v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)
+		end
 		--depleted
-		color = v.getColormap(TC_DEFAULT, player.shield < danger_threshold and SKINCOLOR_DARKCRIMSON or SKINCOLOR_CARBON)
+		local neutralcolor = (th and th.value < 7) and SKINCOLOR_BLACK or SKINCOLOR_CARBON
+		color = v.getColormap(TC_DEFAULT, player.shield < danger_threshold and SKINCOLOR_DARKCRIMSON or neutralcolor)
 		percent = FU - min(FU, FixedDiv(player.shield+(player.shieldfalloff or 0), maxshield))
 		percent = max(0, $)
 		v.drawCropped(x*FU, y*FU, scale, scale, patch, flags_hudtrans, color, 0, 0, patch.width*FU, patch.height*percent)
