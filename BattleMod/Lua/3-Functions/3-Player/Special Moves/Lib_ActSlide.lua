@@ -85,6 +85,7 @@ B.Action.Slide = function(mo,doaction)
 			P_InstaThrust(dust,angle,speed)
 		end
 		player.dodgeroll_angle = ((player.pflags & PF_ANALOGMODE) and player.thinkmoveangle) or mo.angle
+		player.secondjump = UINT8_MAX
 	end
 	if player.actionstate == state_dodgeroll
 	    if P_PlayerInPain(player) or (mo.eflags&MFE_SPRUNG) then

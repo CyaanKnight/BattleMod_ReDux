@@ -120,6 +120,7 @@ local BubbleBounce = function(player)
 	P_SetObjectMomZ(mo, -24*FRACUNIT)
 end
 local ThunderJump = function(player)
+	if player.secondjump == UINT8_MAX then return end
 	local mo = player.mo
 	mo.state = S_PLAY_ROLL
 	P_DoJumpShield(player)

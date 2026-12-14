@@ -386,7 +386,10 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 			player.actiontime = threshold1
 		end
 		resetdashmode(player)
-		player.pflags = $&~(PF_SPINNING|PF_SHIELDABILITY)
+		player.pflags = $&~(PF_SPINNING)
+		if player.powers[pw_shield]&SH_NOSTACK != SH_WHIRLWIND then
+			player.pflags = $&~(PF_SHIELDABILITY)
+		end
 		player.canguard = false
 		S_StartSound(mo,sfx_s3k7a)
 		mo.energyattack_aura = P_SpawnMobj(mo.x,mo.y,mo.z,MT_ENERGYAURA)
@@ -459,11 +462,17 @@ B.Action.EnergyAttack = function(mo,doaction,throwring,tossflag)
 	
 	//Unable to charge
 	if canceltrigger then
+		local shieldability = (player.pflags & PF_SHIELDABILITY)
+
 		B.ResetPlayerProperties(player,false,false)
 		resetvars(mo)
 		player.actiontime = -1
 		S_StartSound(mo,sfx_s3k7d)
 		B.ApplyCooldown(player,cooldown_cancel)
+
+		if shieldability and player.powers[pw_shield]&SH_NOSTACK == SH_WHIRLWIND then
+			player.pflags = $|PF_SHIELDABILITY
+		end
 	end
 	
 	//Release blast
