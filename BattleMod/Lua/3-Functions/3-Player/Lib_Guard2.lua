@@ -81,13 +81,13 @@ S.CV_hitpenalty = CV_RegisterVar{
 }
 S.CV_tapcost = CV_RegisterVar{
 	name = "sh_tapcost",
-	defaultvalue = -6, --amount of shield lost when first tapping shield. meant to discourage spamming
+	defaultvalue = -15, --amount of shield lost when first tapping shield. meant to discourage spamming
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = -999, MAX = 999}
 }
 S.CV_cooldown = CV_RegisterVar{
 	name = "sh_cooldown",
-	defaultvalue = 7, --self-explanatory
+	defaultvalue = 15, --self-explanatory
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = 1, MAX = 999}
 }
@@ -105,7 +105,7 @@ S.CV_stun = CV_RegisterVar{
 }
 S.CV_hitstun = CV_RegisterVar{
 	name = "sh_hitstun",
-	defaultvalue = 7, --after blocking an attack, you can't let go from shield for this amount of frames or you will be stunned for the same amount of frames. meant to encourage proper timing rather than just holding shield and releasing when you want to
+	defaultvalue = 7, --after blocking an attack, you can't let go from shield for this amount of frames
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = 0, MAX = 999}
 }
@@ -123,7 +123,7 @@ local enabled = CV_RegisterVar{
 }
 S.CV_perfect = CV_RegisterVar{
 	name = "sh_perfect",
-	defaultvalue = 4, --amount of frames you have to release shield after blocking an attack to get a perfect parry
+	defaultvalue = 0, --amount of frames you have to release shield after blocking an attack to get a perfect parry
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = 0, MAX = 999}
 }
