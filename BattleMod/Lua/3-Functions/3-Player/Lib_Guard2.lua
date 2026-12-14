@@ -725,8 +725,6 @@ S.ConfigFunc = function(player, arg, silent)
     elseif (arg == "save") then
         local file = io.openlocal(filename, "w")
         if file then
-            file:write("shield_x "..S.CCV_x.value.." 1\n")
-            file:write("shield_y "..S.CCV_y.value.." 1\n")
 			if player.shieldbuttontosave then file:write("shield_button "..player.shieldbuttontosave.." 1\n") end
 			file:write("shield_sfx "..S.CCV_sfx.value.." 1\n")
             file:close()
