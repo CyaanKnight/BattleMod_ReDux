@@ -1,6 +1,9 @@
 local B = CBW_Battle
 local D = B.Diamond
 addHook("TouchSpecial",function(mo,toucher)
+	if toucher and toucher.valid and toucher.battle_super then
+		return true
+	end
 	D.Collect(mo,toucher)
 	return true
 end,MT_DIAMOND)

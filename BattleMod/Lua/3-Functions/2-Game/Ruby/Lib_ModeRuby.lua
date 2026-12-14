@@ -370,6 +370,7 @@ R.Thinker = function(mo)
 		if not(mo.target.valid)
 		or P_PlayerInPain(mo.target.player)
 		or mo.target.player.playerstate != PST_LIVE
+		or mo.target.battle_super then
 			if mo.target and mo.target.valid and mo.target.player then
 				B.PrintGameFeed(mo.target.player," dropped the "..rubytext..".")
 			end
