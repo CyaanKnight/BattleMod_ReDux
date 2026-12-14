@@ -459,7 +459,7 @@ B.RingsHUD = function(v, player, cam)
 		and leveltime > TICRATE*5/4
 	)
 	
-	local defaultguardtext = (B.Exiting or B.Timeout) and "Salute" or "Guard"
+	local defaultguardtext = "Guard"
 	local guardtext = "\x82"..(guardoverride and player.guardtext or defaultguardtext)
 	/*if B.TagGametype() and not (player.pflags & PF_TAGIT)
 		guardtext = $ + "\x85" + " 10"

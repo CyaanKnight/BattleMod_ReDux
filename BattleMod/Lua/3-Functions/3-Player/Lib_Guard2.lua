@@ -401,8 +401,9 @@ S.ThinkFrame = function()
 		end
 
 		local guardframe
-		if CBW_Battle and CBW_Battle.SkinVars[player.skinvars].guard_frame != nil then
-			guardframe = CBW_Battle.SkinVars[player.skinvars].guard_frame
+		local B = CBW_Battle
+		if B and B.SkinVars[player.skinvars].guard_frame != nil then
+			guardframe = B.SkinVars[player.skinvars].guard_frame
 		else
 			guardframe = 2
 		end
@@ -414,9 +415,13 @@ S.ThinkFrame = function()
 		
 		--shield's up; start drain and set priority
 		local nonbattlemodguardbutton = player.shieldbutton or BT_CUSTOM1
-		local pressing_guard = CBW_Battle and CBW_Battle.PlayerButtonPressed(player,player.battleconfig_guard,true) or (player.cmd.buttons&nonbattlemodguardbutton and not CBW_Battle)
-		if pmo and pmo.valid and P_IsObjectOnGround(pmo) and (pressing_guard or player.shieldhitstun) and not (pmo.state == S_PLAY_MELEE_LANDING)
+		local pressing_guard = B and B.PlayerButtonPressed(player,player.battleconfig_guard,true) or (player.cmd.buttons&nonbattlemodguardbutton and not B)
+		
+		if pmo and pmo.valid and P_IsObjectOnGround(pmo) and (pressing_guard or player.shieldhitstun)
+		and not (pmo.state == S_PLAY_MELEE_LANDING)
 		and not (player.shieldcooldown or player.shieldstun or player.playerstate != PST_LIVE or player.actionstate or player.isjettysyn or player.iseggrobo)
+		and not (B and (B.Timeout or B.Exiting or B.PreRoundWait()))
+		then
 			player.powers[pw_nocontrol] = max($,2)
 			if not player.shielding then
 				player.futureshield = $ and $+S.CV_tapcost.value or S.CV_tapcost.value
