@@ -608,24 +608,6 @@ S.tookDamage = function(mo)
 end
 addHook("MobjDamage", S.tookDamage, MT_PLAYER)
 
---visual indication
-local exceedColor = 144
-local warnColor = 32
-local neutralColor = 0
-local barColor, barEmptyColor, textColor
-local commonFlags = V_SNAPTOBOTTOM|V_SNAPTOLEFT|V_PERPLAYER|V_HUDTRANS
-local shakeintensity = 2
-
-S.shieldMeter = function(d, p)
-	if p.playerstate or p.spectator or stunned or not(S.IsEnabled()) then
-		return
-	end
-	if p and p.shield != nil and p.maxshield != nil and p.mo and p.mo.valid and not (p.dontUseShield or p.isjettysyn or p.iseggrobo) then
-		
-	end
-end
-hud.add(S.shieldMeter, "game")
-
 --commands
 COM_AddCommand("shieldmod", function(player, ...)
 	CONS_Printf(player, color+" Client commands: \128shieldmod shield_button shield_config shield_sfx")
