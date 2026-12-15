@@ -449,6 +449,8 @@ S.ThinkFrame = function()
 				local ang = R_PointToAngle2(0,0,-pmo.momx,-pmo.momy)
 				B.DoPlayerFlinch(player, S.CV_lag.value*10, ang, -player.speed/2, false)
 			end
+			--dashmode nerf
+			player.dashmode = 0
 		else
 			--not shielding; start regen when cooldown is over
 			local canregen = pmo and P_IsObjectOnGround(pmo)
