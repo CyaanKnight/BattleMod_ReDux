@@ -163,6 +163,12 @@ S.CV_lag = CV_RegisterVar{
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = 0, MAX = 35}
 }
+S.CV_parry = CV_RegisterVar{
+	name = "sh_parry",
+	defaultvalue = "On",
+	flags = CV_NETVAR,
+	PossibleValue = CV_OnOff
+}
 
 --functions to make stuff easier
 S.resetPlayerVars = function(player)
@@ -219,8 +225,6 @@ S.doStun = function(player) --runs every frame to update player's sprites and co
 			mo.state = S_PLAY_PAIN
 		end
 		if CBW_Battle then
-			--CBW_Battle.ApplyCooldown(player,TICRATE)
-			player.actionallowed = 0
 			mo.skidtime = nil
 			mo.recoilangle = nil
 			mo.recoilthrust = nil
@@ -229,7 +233,6 @@ S.doStun = function(player) --runs every frame to update player's sprites and co
 		player.shieldstun = 0
 		if mo.state == S_PLAY_SHIELDSTUN then
 			mo.state = S_PLAY_STND
-			player.actionallowed = 1
 		end
 	end
 	player.shieldstun = max(0,$-1)
@@ -347,6 +350,29 @@ S.IsEnabled = function()
 	return enabled.value == 2 or (enabled.value and G_RingSlingerGametype())
 end
 
+local parryaction = nil
+if CBW_Battle then
+	parryaction = function(mo,doaction)
+		local player = mo.player
+
+		player.actionrings = 10
+		player.actiontext = "Parry"
+
+		if not(CBW_Battle.CanDoAction(player)) then
+			return
+		end
+		if doaction == 1 then
+			player.actiontext = ""
+			player.shieldfalloff = player.shield
+			player.shield = 0
+			player.futureshield = -S.CV_maxshield.value -- guarantees guard break if parry is whiffed
+			CBW_Battle.PayRings(player,player.actionrings)
+			CBW_Battle.DoGuard(player)
+			CBW_Battle.ApplyCooldown(player, TICRATE*3)
+		end
+	end
+end
+
 --the actual brain of this script
 S.ThinkFrame = function()
 	if not S.IsEnabled() then return end
@@ -381,7 +407,7 @@ S.ThinkFrame = function()
 			player.shieldfalloff = max(0,$-nextframe)
 		end
 
-		if player.futureshield then
+		if player.futureshield and not (player.guard and player.guard == 1) then
 			local smoothness = 2
 			local minimum = (player.futureshield < 0) and -1 or 1
 			local nextframe = player.futureshield/smoothness or minimum
@@ -424,8 +450,8 @@ S.ThinkFrame = function()
 		local pressing_guard = B and B.PlayerButtonPressed(player,player.battleconfig_guard,true) or (player.cmd.buttons&nonbattlemodguardbutton and not B)
 		
 		if pmo and pmo.valid and P_IsObjectOnGround(pmo) and (pressing_guard or player.shieldhitstun)
-		and not (pmo.state == S_PLAY_MELEE_LANDING)
-		and not (player.shieldcooldown or player.shieldstun or player.playerstate != PST_LIVE or player.actionstate or player.isjettysyn or player.iseggrobo)
+		and not (pmo.state == S_PLAY_MELEE_LANDING or player.playerstate != PST_LIVE or player.guard == 1)
+		and not (player.shieldcooldown or player.shieldstun or player.actionstate or player.isjettysyn or player.iseggrobo)
 		and not (B and (B.Timeout or B.Exiting or B.PreRoundWait()))
 		then
 			player.powers[pw_nocontrol] = max($,2)
@@ -451,6 +477,10 @@ S.ThinkFrame = function()
 			end
 			--dashmode nerf
 			player.dashmode = 0
+			--action override
+			if S.CV_parry.value then
+				player.actionoverride = parryaction
+			end
 		else
 			--not shielding; start regen when cooldown is over
 			local canregen = pmo and P_IsObjectOnGround(pmo)
@@ -476,6 +506,10 @@ S.ThinkFrame = function()
 			end
 			player.shielding = 0
 			player.shieldcooldown = $ and max($-1,0) or 0
+			--remove action override
+			if player.actionoverride and player.actionoverride == parryaction then
+				player.actionoverride = nil
+			end
 		end
 		
 		--because tails's tails

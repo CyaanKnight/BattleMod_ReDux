@@ -20,6 +20,36 @@ B.GuardControl = function(player)
 	end
 end
 
+B.DoGuard = function(player)
+	local mo = player.mo
+	player.pflags = $ &~ PF_JUMPED
+	player.skidtime = 0
+	if player.powers[pw_flashing] or player.nodamage then
+		player.powers[pw_flashing] = 0
+		player.nodamage = 0
+		player.guardbuffer = 2
+	end
+	player.dashmode = 0 --You can't bump people with dashmode parry
+	player.guard = 1
+	S_StartSound(mo,sfx_cdfm39)
+	player.guardtics = TICRATE*4/7 --20 frames
+	if not(player.actionsuper) then
+		player.actionstate = 0
+	end
+	local i = P_SpawnMobj(mo.x,mo.y,mo.z,MT_INSTASHIELD)
+	if i and i.valid
+		i.guardfx = true
+		i.target = mo
+	end
+	--make runners pay rings and apply cooldown for guard in battle tag
+	if B.TagGametype()
+	and not (player.pflags & PF_TAGIT or player.battletagIT)
+	then
+		B.PayRings(player, 10, true)
+		B.ApplyCooldown(player, TICRATE)
+	end
+end
+
 B.Guard = function(player,buttonpressed)
 	local mo = player.mo
 	local flip = P_MobjFlip(mo)
@@ -57,31 +87,7 @@ B.Guard = function(player,buttonpressed)
 	//Neutral
 	if (player.guard == 0) then
 		if buttonpressed == 1 and CV.parrytoggle.value == 1 then
-			player.pflags = $ &~ PF_JUMPED
-			player.skidtime = 0
-			if player.powers[pw_flashing] or player.nodamage then
-				player.powers[pw_flashing] = 0
-				player.nodamage = 0
-				player.guardbuffer = 2
-			end
-			player.dashmode = 0 --You can't bump people with dashmode parry
-			player.guard = 1
-			S_StartSound(mo,sfx_cdfm39)
-			player.guardtics = TICRATE*4/7 //20
-			if not(player.actionsuper) then
-				player.actionstate = 0
-			end
-			local i = P_SpawnMobj(mo.x,mo.y,mo.z,MT_INSTASHIELD)
-			if i and i.valid
-				i.guardfx = true
-				i.target = mo
-			end
-			//make runners pay rings and apply cooldown for guard in battle tag
-			if B.TagGametype() and not (player.pflags & PF_TAGIT or 
-					player.battletagIT)
-				B.PayRings(player, 10, true)
-				B.ApplyCooldown(player, TICRATE)
-			end
+			B.DoGuard(player)
 		end
 	end
 	player.guardtics = $-1

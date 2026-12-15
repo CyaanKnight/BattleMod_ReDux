@@ -61,7 +61,7 @@ B.MasterActionScript = function(player,doaction,type)
 		end
 	end
 	--Perform action script
-	local special = S[t].special
+	local special = player.actionoverride or S[t].special
 	if type == 0 then
 		special = S[t].special_playerthink
 	end
@@ -102,7 +102,7 @@ B.CanDoAction=function(player)
 	if G_RingSlingerGametype() then return false end
 	if P_PlayerInPain(player) or player.playerstate ~= PST_LIVE then return false end
 	if B.TagGametype() and not(player.pflags&PF_TAGIT or player.battletagIT) then return false end
-	if player.powers[pw_nocontrol] then return false end
+	if player.powers[pw_nocontrol] and not player.actionoverride then return false end
 	if player.powers[pw_carry] then return false end
 	if (player.airdodge > 0) then return false end
 	if B.Exiting or B.Timeout then return false end
