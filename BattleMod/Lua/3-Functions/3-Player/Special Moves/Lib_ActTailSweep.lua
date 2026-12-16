@@ -485,7 +485,6 @@ B.Action.TailSwipe = function(mo,doaction)
 			local actualcharge = min(threshold2, player.actiontime)
 			P_Thrust(mo, B.GetInputAngle(player), actualcharge*mo.scale*2/3)
 		end
-		mo.momz = 0
 		player.actiontime = 0
 
 		--Effects
@@ -586,6 +585,7 @@ B.Action.TailSwipe = function(mo,doaction)
 	
 	//Swipe state
 	if player.actionstate == state_sweep then
+		mo.momz = $*3/4
 		B.analogkill(player, 2)
 		player.laststate = state_sweep
 		--if P_IsObjectOnGround(mo)
