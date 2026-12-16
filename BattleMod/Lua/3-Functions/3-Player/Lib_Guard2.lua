@@ -478,7 +478,8 @@ S.ThinkFrame = function()
 			--spin cancelling nerf
 			if player.pflags & PF_SPINNING and B and S.CV_lag.value then
 				local ang = R_PointToAngle2(0,0,-pmo.momx,-pmo.momy)
-				B.DoPlayerFlinch(player, S.CV_lag.value*10, ang, -player.speed/2, false)
+				local time = (TICRATE/2) + (S.CV_lag.value*5)
+				B.DoPlayerFlinch(player, time, ang, -player.speed/2, false)
 			end
 			--dashmode nerf
 			player.dashmode = 0
@@ -504,7 +505,10 @@ S.ThinkFrame = function()
 				if S.CV_perfect.value and not (player.shieldfalloff) then
 					player.perfecttics = S.CV_perfect.value
 				end
-				player.powers[pw_nocontrol] = max($,S.CV_lag.value)
+				if B and S.CV_lag.value and player.speed > pmo.scale then
+					local ang = R_PointToAngle2(0,0,-pmo.momx,-pmo.momy)
+					B.DoPlayerFlinch(player, S.CV_lag.value*(player.speed/FRACUNIT)/5, ang, -player.speed*2/3, false)
+				end
 			elseif pmo and pmo.sprite2 == SPR2_TRNS and player.playerstate == PST_LIVE and player.shieldcooldown and not player.powers[pw_super] then
 				pmo.sprite2 = SPR2_STND
 				pmo.state = S_PLAY_WALK
