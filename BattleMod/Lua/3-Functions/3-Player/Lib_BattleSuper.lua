@@ -139,6 +139,8 @@ function B.BattleSuper_ThinkFrame(player)
                 player.shieldstock = {}
                 P_RemoveShield(player)
             end
+        else
+            player.powers[pw_flashing] = min($, 2)
         end
 
         if (mo.battle_superstate == SS_TRNS) or (mo.battle_superstate == SS_MID) then

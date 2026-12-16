@@ -390,7 +390,7 @@ B.DoPlayerTumble = function(player, time, angle, thrust, force, nostunbreak, stu
 	if not (mo and mo.valid) then
 		return
 	end
-	if player.nodamage or player.powers[pw_invulnerability] or player.shielding then
+	if player.nodamage or player.powers[pw_invulnerability] or player.shielding or mo.battle_super then
 		if P_IsObjectOnGround(mo) then
 			P_SetObjectMomZ(mo, 0)
 		end
