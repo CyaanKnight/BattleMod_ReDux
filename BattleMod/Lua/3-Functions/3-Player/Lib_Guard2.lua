@@ -165,7 +165,7 @@ S.CV_lag = CV_RegisterVar{
 }
 S.CV_parry = CV_RegisterVar{
 	name = "sh_parry",
-	defaultvalue = "On",
+	defaultvalue = "Off",
 	flags = CV_NETVAR,
 	PossibleValue = CV_OnOff
 }
@@ -277,6 +277,11 @@ end
 
 S.changeShield = function(player, value, natural) --just so i don't have to check for a shieldbreak everytime
 	if player.shield == nil then return end
+	if player.guard and player.guard == 2 then
+		player.futureshield = S.CV_maxshield.value
+		return
+	end
+
 	player.shield = $+value
 	if player.shield < 0 then
 		player.shield = 0
