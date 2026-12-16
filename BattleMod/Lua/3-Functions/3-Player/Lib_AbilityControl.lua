@@ -357,17 +357,10 @@ end
 B.tailsthrow = function(player)
 	if not player.tailsthrown then return end
 	local tails = player.tailsthrown.mo
-
-	player.landlag = max(0,$-1)
-	player.canstunbreak = max($,2)
-	player.customstunbreaktics = TICRATE
-	if player.customstunbreakcost == nil then
-		player.customstunbreakcost = 35
+	if not (tails and tails.valid) then
+		player.tailsthrown = 0
+		return
 	end
-	player.actionallowed = false
-	local doguard = B.ButtonCheck(player,player.battleconfig_guard)
-	B.StunBreak(player, doguard) --this shouldn't have been necessary
-
 	local mo = player.mo
 	if player.panim != PA_ROLL
 	or (not mo)
@@ -375,6 +368,14 @@ B.tailsthrow = function(player)
 	then
 		player.tailsthrown = 0
 		return
+	end
+
+	player.landlag = max(0,$-1)
+	if B.MyTeam(mo,player.tailsthrown) == false then	
+		player.canstunbreak = max($,2)
+		player.customstunbreaktics = TICRATE
+		local doguard = B.ButtonCheck(player,player.battleconfig_guard)
+		B.StunBreak(player, doguard) --this shouldn't have been necessary
 	end
 
 	if player.lastmoveblock

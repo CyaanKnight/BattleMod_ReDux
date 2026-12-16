@@ -200,6 +200,45 @@ B.CarryStun = function(otherplayer, strugglerings, struggletime, noshake, nostun
 	return struggled
 end
 
+B.Action.Lunge = function(mo,doaction)
+	local player = mo.player
+	player.actionrings = 10
+	player.actiontext = "Lunge (target)"
+	if not (player.tailsthrown) then
+		player.actionoverride = nil
+	end
+	if not(B.CanDoAction(player)) then
+		return
+	end
+	local lockon = P_LookForEnemies(player, false, false)
+	if lockon and lockon.valid then
+		player.actiontext = "Lunge \x83(target)" --green
+		if doaction == 1 then
+			mo.tracer = lockon
+			mo.target = lockon
+			player.pflags = ($|PF_THOKKED|PF_JUMPED|PF_SHIELDABILITY) & ~(PF_NOJUMPDAMAGE)
+			mo.state = S_PLAY_ROLL
+			mo.angle = R_PointToAngle2(mo.x, mo.y, lockon.x, lockon.y)
+			S_StartSound(mo, sfx_s3k40)
+			player.homing = TICRATE/2
+			local actionspd = player.actionspd
+			player.actionspd = 50*FRACUNIT
+			P_HomingAttack(mo, lockon)
+			player.actionspd = actionspd
+	
+			CBW_Battle.PayRings(player, player.actionrings)
+			CBW_Battle.ApplyCooldown(player, TICRATE*2)
+		end
+	else
+		if doaction == 1 then
+			player.actiontext = "Lunge \x8F(target)" --black/inverted
+			S_StartSound(mo, sfx_s3ka6)
+		else
+			player.actiontext = "Lunge \x85(target)" --red
+		end
+	end
+end
+
 B.Action.TailSwipe = function(mo,doaction)
 	local player = mo.player
 
@@ -564,6 +603,7 @@ B.Action.TailSwipe = function(mo,doaction)
 				end
 				otherplayer.powers[pw_nocontrol] = max($, throw_enemystuntime)
 			else
+				otherplayer.actionoverride = B.Action.Lunge
 				B.ResetPlayerProperties(otherplayer, true, false)
 			end
 			otherplayer.powers[pw_nocontrol] = 0
