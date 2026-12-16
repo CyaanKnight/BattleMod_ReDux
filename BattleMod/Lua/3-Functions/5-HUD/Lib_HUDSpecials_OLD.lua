@@ -207,7 +207,7 @@ B.ActionHUD=function(v, player, cam)
 			v.draw(xoffset+1,yoffset-1,patch,flags)
 			v.drawScaled((xoffset+10)*FU, yoffset*FU, scale, meter, flags, v.getColormap(TC_RAINBOW, SKINCOLOR_BLACK))
 			local percent = FixedDiv(player.shield, player.maxshield)
-			v.drawCropped((xoffset+10)*FU, yoffset*FU, scale, scale, meter, flags, nil, 0, 0, meter.width*percent, meter.height*scale)
+			v.drawCropped((xoffset+10)*FU, yoffset*FU, scale, scale, meter, flags, nil, 0, 0, max(1,meter.width*percent), meter.height*scale)
 		end
 	elseif candodge then
 		text = "Air Dodge"

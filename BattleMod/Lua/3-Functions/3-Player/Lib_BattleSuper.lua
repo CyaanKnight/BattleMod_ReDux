@@ -105,6 +105,7 @@ function B.BattleSuper_ThinkFrame(player)
 
         -- If we're transforming...
         if mo.battle_superstate == SS_TRNS then
+            player.dodgecooldown = 0
             player.powers[pw_flashing] = max($, 2)
             -- And we're beyond the 4th frame already
             if mo.state >= S_PLAY_SUPER_TRANS3 then

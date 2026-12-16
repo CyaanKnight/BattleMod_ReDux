@@ -25,6 +25,7 @@ B.CanDodge = function(player)
 		and not player.powers[pw_carry]
 		and not P_IsObjectOnGround(mo)
 		and not mo.temproll
+		and not mo.battle_super
 		and leveltime>TICRATE*5/4
 end
 
