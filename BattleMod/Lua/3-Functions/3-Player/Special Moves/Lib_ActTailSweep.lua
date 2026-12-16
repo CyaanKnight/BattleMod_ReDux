@@ -425,9 +425,7 @@ B.Action.TailSwipe = function(mo,doaction)
 		mo.state = S_PLAY_EDGE
 		player.pflags = ($|PF_SPINDOWN)&~(PF_JUMPED|PF_THOKKED)
 		--player.actionsuper = true
-		if not (P_IsObjectOnGround(mo) or B.WaterFactor(mo) > 1) then
-			P_SetObjectMomZ(mo,gravity/2,true) //Low grav
-		end
+
 		if leveltime%6 == 0 then
 			//post vfx
 			local g = P_SpawnGhostMobj(player.mo)
