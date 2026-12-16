@@ -109,11 +109,14 @@
 */
     
 local B = CBW_Battle
+local CV = CBW_Battle.Console
 
 --Internal NetVars (You can probably ignore these)
 B.FlipTeams = false
 B.MatchupKey = 1
 B.MapMatchupKey = nil
+
+
 
 -- The order of things
 local enum_table = {
@@ -325,8 +328,14 @@ function B.GetTeamColor(ctfteam)
 		return nil
 	end
 
-	if info.skincolor and B.VerifyColor(info.skincolor) then
-		return info.skincolor
+	local color = info.skincolor
+
+	if teamcolors_override then
+		color = ({redcolor_override, bluecolor_override})[ctfteam]
+	end
+
+	if color and B.VerifyColor(color) then
+		return color
 	else
 		error("ctfteam "..ctfteam.." skincolor is not valid! ()")
 	end
@@ -345,8 +354,14 @@ function B.GetFlagColor(ctfteam)
 		return nil
 	end
 
-	if info.flagcolor and B.VerifyColor(info.flagcolor) then
-		return info.flagcolor
+	local color = info.flagcolor
+
+	if teamcolors_override then
+		color = ({redcolor_override, bluecolor_override})[ctfteam]
+	end
+
+	if color and B.VerifyColor(color) then
+		return color
 	else
 		return B.GetTeamColor(ctfteam)
 	end
@@ -365,8 +380,14 @@ function B.GetRingColor(ctfteam)
 		return nil
 	end
 
-	if info.ringcolor and B.VerifyColor(info.ringcolor) then
-		return info.ringcolor
+	local color = info.ringcolor
+
+	if teamcolors_override then
+		color = ({redcolor_override, bluecolor_override})[ctfteam]
+	end
+
+	if color and B.VerifyColor(color) then
+		return color
 	else
 		return B.GetTeamColor(ctfteam)
 	end
@@ -385,8 +406,14 @@ function B.GetIconColor(ctfteam)
 		return nil
 	end
 
-	if info.iconcolor and B.VerifyColor(info.iconcolor) then
-		return info.iconcolor
+	local color = info.iconcolor
+
+	if teamcolors_override then
+		color = SKINCOLOR_GREY
+	end
+
+	if color and B.VerifyColor(color) then
+		return color
 	else
 		return B.GetTeamColor(ctfteam)
 	end
@@ -406,8 +433,14 @@ function B.GetMonitorColor(ctfteam)
 		return nil
 	end
 
-	if info.monitorcolor and B.VerifyColor(info.monitorcolor) then
-		return info.monitorcolor
+	local color = info.monitorcolor
+
+	if teamcolors_override then
+		color = ({redcolor_override, bluecolor_override})[ctfteam]
+	end
+
+	if color and B.VerifyColor(color) then
+		return color
 	else
 		return B.GetTeamColor(ctfteam)
 	end
@@ -427,8 +460,14 @@ function B.GetTeamSuperColor(ctfteam)
 		return nil
 	end
 
-	if info.supercolor and B.VerifyColor(info.supercolor) then
-		return info.supercolor
+	local color = info.supercolor
+
+	if teamcolors_override then
+		color = ({redcolor_override, bluecolor_override})[ctfteam]
+	end
+
+	if color and B.VerifyColor(color) then
+		return color
 	else
 		return false
 	end
@@ -770,7 +809,3 @@ if debug then
 
 
 end
-				
-
-
-
