@@ -169,6 +169,12 @@ S.CV_parry = CV_RegisterVar{
 	flags = CV_NETVAR,
 	PossibleValue = CV_OnOff
 }
+S.CV_superfly = CV_RegisterVar{
+	name = "sh_superfly",
+	defaultvalue = 5, --similar to sh_draindelay, but only applies when flying as super
+	flags = CV_NETVAR,
+	PossibleValue = {MIN = 0, MAX = 999}
+}
 
 --functions to make stuff easier
 S.resetPlayerVars = function(player)
@@ -453,12 +459,12 @@ S.ThinkFrame = function()
 		--shield's up; start drain and set priority
 		local nonbattlemodguardbutton = player.shieldbutton or BT_CUSTOM1
 		local pressing_guard = B and B.PlayerButtonPressed(player,player.battleconfig_guard,true) or (player.cmd.buttons&nonbattlemodguardbutton and not B)
-		
-		if pmo and pmo.valid and P_IsObjectOnGround(pmo) and (pressing_guard or player.shieldhitstun)
+		local can_shield = pmo and pmo.valid and P_IsObjectOnGround(pmo)
 		and not (pmo.state == S_PLAY_MELEE_LANDING or player.playerstate != PST_LIVE or player.guard == 1)
-		and not (player.shieldcooldown or player.shieldstun or player.actionstate or player.isjettysyn or player.iseggrobo)
+		and not (player.shieldcooldown or player.shieldstun or player.actionstate or player.isjettysyn or player.iseggrobo or pmo.battle_super)
 		and not (B and (B.Timeout or B.Exiting or B.PreRoundWait()))
-		then
+		
+		if can_shield and (pressing_guard or player.shieldhitstun) then
 			player.powers[pw_nocontrol] = max($,2)
 			if not player.shielding then
 				player.futureshield = $ and $+S.CV_tapcost.value or S.CV_tapcost.value
@@ -489,14 +495,20 @@ S.ThinkFrame = function()
 			end
 		else
 			--not shielding; start regen when cooldown is over
-			local canregen = pmo and P_IsObjectOnGround(pmo)
+			local canregen = pmo and P_IsObjectOnGround(pmo) and player.shield < player.maxshield
 			local cantregen = player.shieldcooldown or player.tumble
 			local regentics = S.CV_regen.value
 			if player.dodgecooldown then
 				regentics = $*2
 			end
-			if pmo and pmo.valid and (canregen) and (leveltime % regentics == 0) and not (cantregen)
-				if player.shield < player.maxshield then S.changeShield(player, 1) end
+			if pmo and pmo.valid then
+				local superflying = pmo.superflying or (pmo.battle_super and player.dodgecooldown)
+				if player.shield and superflying and (leveltime % S.CV_superfly.value == 0) then
+					S.changeShield(player, -1)
+					player.shieldfalloff = 2
+				elseif (canregen) and (leveltime % regentics == 0) and not (cantregen) then
+					S.changeShield(player, 1)
+				end
 			end
 			--just released shield; apply some parry frames and lag
 			if player.shielding then
@@ -537,6 +549,97 @@ S.ThinkFrame = function()
 	end
 end
 addHook("ThinkFrame", S.ThinkFrame)
+
+S.triggerFlight = function(player, value)
+	local pmo = player.mo
+	pmo.superflying = value
+	if value then
+		pmo.flags = $ | MF_NOGRAVITY
+	else
+		pmo.flags = $ &~ MF_NOGRAVITY
+		player.pflags = $ | PF_JUMPDOWN
+		player.pflags = $ | PF_SPINDOWN
+
+		if not (pmo.momz * P_MobjFlip(pmo) < pmo.scale * 8) then
+			player.dodgecooldown = TICRATE/2 --keep draining for a bit to prevent cheese
+		end
+	end
+	if not (player.actionstate) then
+		pmo.state = S_PLAY_SPRING
+	end
+end
+
+S.handleSuperFlying = function()
+	local B = CBW_Battle
+	if not (B) then
+		return
+	end
+	for p in players.iterate do
+		local pmo = p.mo
+		if pmo and pmo.battle_super and p.shield > 0 and not p.actionstate then
+			-- trigger
+			if B.ButtonCheck(p, p.battleconfig_guard) == 1 then
+				if pmo.superflying or not S.CV_superfly.value then
+					S.triggerFlight(p, false)
+				else
+					S.triggerFlight(p, true)
+				end
+			end
+			-- thinker
+			if pmo.superflying then
+				--sprites (go my billion if statements)
+				if pmo.customsuperflysprites then
+					-- do nothing
+				elseif p.charability == CA_THOK or p.charability == CA_JUMPTHOK or p.charability == CA_FLOAT then
+					if not (pmo.state == S_PLAY_FLOAT or pmo.state == S_PLAY_FLOAT_RUN) then
+						pmo.state = S_PLAY_FLOAT
+					elseif pmo.state == S_PLAY_FLOAT and p.speed > p.runspeed then
+						pmo.state = S_PLAY_FLOAT_RUN
+					end
+				elseif p.charability == CA_FLY then
+					if not (pmo.state == S_PLAY_FLY or pmo.state == S_PLAY_RUN) then
+						p.powers[pw_tailsfly] = 99*TICRATE
+						pmo.state = S_PLAY_FLY
+					elseif pmo.state == S_PLAY_FLY then
+						p.exhaustmeter = FRACUNIT
+						if p.speed > p.runspeed then
+							pmo.state = S_PLAY_RUN
+						end
+					end
+				elseif p.charability == CA_GLIDEANDCLIMB then
+					if not (pmo.state == S_PLAY_SPRING or pmo.state == S_PLAY_GLIDE) then
+						pmo.state = S_PLAY_SPRING
+					elseif pmo.state == S_PLAY_SPRING and p.speed > p.runspeed then
+						pmo.state = S_PLAY_GLIDE
+					elseif pmo.state == S_PLAY_GLIDE then
+						p.exhaustmeter = FRACUNIT
+						if p.speed < p.runspeed then
+							pmo.state = S_PLAY_SPRING
+						end
+					end
+				else
+					if not (pmo.state == S_PLAY_SPRING) then
+						pmo.state = S_PLAY_SPRING
+					end
+				end
+				--actual movement
+				local momz = 0
+				if p.cmd.buttons & BT_JUMP then
+					p.cmd.buttons = $ &~ BT_JUMP
+					momz = $+(FRACUNIT*3/2)
+				end
+				if p.cmd.buttons & BT_SPIN then
+					p.cmd.buttons = $ &~ BT_SPIN
+					momz = $-(FRACUNIT*3/2)
+				end
+				P_SetObjectMomZ(pmo, momz-(pmo.momz/16), true)
+			end
+		elseif pmo and pmo.superflying then
+			S.triggerFlight(p, false)
+		end
+	end
+end
+addHook("PreThinkFrame", S.handleSuperFlying) --on prethink so we can freely mess with inputs
 
 S.doShieldHitVfx = function(player)
 	local pmo = player.mo

@@ -468,6 +468,10 @@ B.RingsHUD = function(v, player, cam)
 	flags = $ | V_HUDTRANS
 
 	if CV.parrytoggle.value == 2 then
+		if (mo.battle_super and not Lumy_Shield.CV_superfly.value) then
+			return
+		end
+
 		y=$-24
 		local maxshield = Lumy_Shield.CV_maxshield.value
 		local danger_threshold = maxshield/2
@@ -478,7 +482,12 @@ B.RingsHUD = function(v, player, cam)
 		end
 
 		local patch = "HUD_SHLD"
-		if player.shieldstun then
+		if mo.battle_super then
+			patch = "HUD_DODG"
+			if guardtext == "Guard" then
+				guardtext = mo.superflying and "" or "Flight"
+			end
+		elseif player.shieldstun then
 			patch = "HUD_SBRK"
 			guardtext = ""
 		elseif player.canstunbreak < 0 or (player.tumble and player.tumble_nostunbreak) then
@@ -490,12 +499,11 @@ B.RingsHUD = function(v, player, cam)
 			end
 			patch = (B.CanDodge(player) or player.intangible) and "HUD_DODG" or "HUD_DONO"
 			if th and th.value < 7 and player.shield < CV.dodgecost.value then
-				Patch = "HUD_DONO"
+				patch = "HUD_DONO"
 			end
 		elseif player.shielding or player.shieldcooldown or not (canguard) then
 			guardtext = ""
 		end
-		patch = v.cachePatch($)
 		local scale = FRACUNIT
 		local color
 		local percent
@@ -508,7 +516,13 @@ B.RingsHUD = function(v, player, cam)
 			y = $ + v.RandomRange(-shake, shake)
 		end
 		--full
-		color = v.getColormap(TC_DEFAULT, SKINCOLOR_BONE)
+		color = SKINCOLOR_BONE
+		if mo.battle_super then
+			color = SKINCOLOR_SUPERGOLD1 + abs( ( (mo.battle_super >> 1) % 9) - 4)
+		end
+		color = v.getColormap(TC_DEFAULT, $)
+		patch = v.cachePatch($)
+
 		if player.shieldcooldown or (B.CanDodge(player) and player.shield < CV.dodgecost.value) then
 			local flags_hudtranshalf = (flags_hudtrans &~ V_HUDTRANS)|V_HUDTRANSHALF
 			v.drawScaled(x*FU, y*FU, scale, patch, flags_hudtranshalf, color)
