@@ -14,7 +14,7 @@ local throw_lift = 10
 local throw_enemystuntime = TICRATE
 local thrustpower = 16
 local threshold1 = TICRATE/3 --0.3s
-local threshold2 = threshold1+(TICRATE*3/2) --minimum charging time + 1.5s
+local threshold2 = threshold1+TICRATE
 local flightdash_satk = 2 -- grab only happens if opponent's def is lower
 local max_grab_stunbreak_cost = 30
 
