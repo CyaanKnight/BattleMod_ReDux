@@ -59,3 +59,5 @@ B.AddTeamChar("eggman", {
     supercolor = SKINCOLOR_SUPERJET1,
 	iconcolor = SKINCOLOR_CARBON
 })
+
+B.SetMatchup(B.GetMatchup("sonic", "knuckles"), true)

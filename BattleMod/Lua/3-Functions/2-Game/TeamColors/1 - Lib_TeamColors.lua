@@ -330,7 +330,7 @@ function B.GetTeamColor(ctfteam)
 
 	local color = info.skincolor
 
-	if teamcolors_override then
+	if B.Console.FindVarString("battleconfig_teamcolors", "On") then
 		color = ({redcolor_override, bluecolor_override})[ctfteam]
 	end
 
@@ -356,7 +356,7 @@ function B.GetFlagColor(ctfteam)
 
 	local color = info.flagcolor
 
-	if teamcolors_override then
+	if B.Console.FindVarString("battleconfig_teamcolors", "On") then
 		color = ({redcolor_override, bluecolor_override})[ctfteam]
 	end
 
@@ -382,7 +382,7 @@ function B.GetRingColor(ctfteam)
 
 	local color = info.ringcolor
 
-	if teamcolors_override then
+	if B.Console.FindVarString("battleconfig_teamcolors", "On") then
 		color = ({redcolor_override, bluecolor_override})[ctfteam]
 	end
 
@@ -408,8 +408,8 @@ function B.GetIconColor(ctfteam)
 
 	local color = info.iconcolor
 
-	if teamcolors_override then
-		color = SKINCOLOR_GREY
+	if B.Console.FindVarString("battleconfig_teamcolors", "On") then
+		color = SKINCOLOR_CARBON
 	end
 
 	if color and B.VerifyColor(color) then
@@ -435,7 +435,7 @@ function B.GetMonitorColor(ctfteam)
 
 	local color = info.monitorcolor
 
-	if teamcolors_override then
+	if B.Console.FindVarString("battleconfig_teamcolors", "On") then
 		color = ({redcolor_override, bluecolor_override})[ctfteam]
 	end
 
@@ -462,7 +462,7 @@ function B.GetTeamSuperColor(ctfteam)
 
 	local color = info.supercolor
 
-	if teamcolors_override then
+	if B.Console.FindVarString("battleconfig_teamcolors", "On") then
 		color = ({redcolor_override, bluecolor_override})[ctfteam]
 	end
 

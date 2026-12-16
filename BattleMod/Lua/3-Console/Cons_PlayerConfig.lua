@@ -23,7 +23,7 @@ local base_battleconfigs = {
 local base_cvars = {
 	{"battleconfig_hud", {Old=0, New=1, Minimal=2}, "New"},
 	{"battleconfig_nojingles", CV_OnOff, "Off"},
-	--{"battleconfig_teamcoloroverride", CV_OnOff, "Off"},
+	{"battleconfig_teamcolors", CV_OnOff, "Off", CBW_Battle.ToggleTCOverride},
 }
 
 -- holy moly.. maybe we should use pcall() to prevent ppl from causing warnings? ~lu
@@ -388,11 +388,22 @@ for _, cvar in ipairs(base_cvars) do
 	local name = cvar[1]
 	local options = cvar[2]
 	local default = cvar[3]
+	local extrafunc = cvar[4]
+
+	local func = CV.SaveCVar
+
+	if extrafunc then
+		func = function(cv)
+			extrafunc(cv)
+			CV.SaveCVar(cv)
+		end
+	end
+
 	CV[name] = CV_RegisterVar{
 		name = name, -- no shit sherlock
 		defaultvalue = default,
 		flags = CV_CALL, -- not CV_NETVAR!!
-		func = CV.SaveCVar,
+		func = func,
 		PossibleValue = options,
 	}
 	table.insert(CV.CVars, {name, options, default})
