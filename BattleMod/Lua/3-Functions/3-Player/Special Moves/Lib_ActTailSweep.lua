@@ -221,7 +221,7 @@ B.Action.TailSwipe = function(mo,doaction)
 		end
 	return end
 	
-	local flying = player.panim == PA_ABILITY and not player.actionstate
+	local flying = (player.panim == PA_ABILITY or mo.superflying) and not player.actionstate
 	local carrying = false
 	--[[
 		!! IMPORTANT NOTE ABOUT OPTIMIZATION:
