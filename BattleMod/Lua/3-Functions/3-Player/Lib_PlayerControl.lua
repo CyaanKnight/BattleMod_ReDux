@@ -80,6 +80,7 @@ B.InitPlayer = function(player)
 	//variables for battle tag
 	player.battletagIT = false
 	player.BTblindfade = 0
+	player.ringhudflash = 0
 	if player.ITindiBT and player.ITindiBT.valid then
 		P_RemoveMobj(player.ITindiBT)
 	end

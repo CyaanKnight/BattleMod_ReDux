@@ -170,9 +170,8 @@ addHook("PreThinkFrame", function()
 	end
 	
 	for player in players.iterate do
-		local check = player and player.mo and player.mo.pr_heatnoguard
-		local buttoncheck = B.ButtonCheck(player, player.battleconfig_guard)
-		if check and buttoncheck == 1 and player.canguard then
+		local check = player.canguard and player.mo and player.mo.pr_heatnoguard
+		if check and B.ButtonCheck(player, player.battleconfig_guard) == 1 then
 			player.cmd.buttons = $ & ~player.battleconfig_guard --no parrying with this card
 		end
 	end
