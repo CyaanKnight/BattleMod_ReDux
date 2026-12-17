@@ -580,7 +580,9 @@ S.handleSuperFlying = function()
 	end
 	for p in players.iterate do
 		local pmo = p.mo
-		if pmo and pmo.battle_super and p.shield > 0 and not p.actionstate then
+		if pmo and pmo.battle_super and pmo.battle_superstate == SS_SUPER and p.shield > 0 and p.playerstate == PST_LIVE
+		and not (p.actionstate)
+		then
 			-- trigger
 			if B.ButtonCheck(p, p.battleconfig_guard) == 1 then
 				if pmo.superflying or not S.CV_superfly.value then
