@@ -718,7 +718,8 @@ S.doShield = function(target,inflictor,source,damage,damagetype)
 		if not (p1.mo and p2.mo and (p2.battle_atk or p2.actionstate)) then return end
 		if not source and (p1.mo.z+p1.mo.height < p2.mo.z) or (p1.mo.z > p2.mo.z+p2.mo.height) then return end --height detection bandaid fix is required because... ?????
 		multiplier = 2
-		bonus = S.CV_strbonus.value*p2.battle_atk
+		local atk = min(3, p2.battle_atk)
+		bonus = S.CV_strbonus.value*atk
 	end
 
 	--successfully parried an attack
