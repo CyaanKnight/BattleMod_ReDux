@@ -555,6 +555,10 @@ S.triggerFlight = function(player, value)
 	pmo.superflying = value
 	if value then
 		pmo.flags = $ | MF_NOGRAVITY
+		if P_IsObjectOnGround(pmo) or pmo.eflags & MFE_JUSTHITFLOOR then
+			P_SetObjectMomZ(pmo, 2*FRACUNIT, false)
+			player.pflags = $ | PF_JUMPDOWN | PF_JUMPED
+		end
 	else
 		pmo.flags = $ &~ MF_NOGRAVITY
 		player.pflags = $ | PF_JUMPDOWN
@@ -564,7 +568,7 @@ S.triggerFlight = function(player, value)
 			player.dodgecooldown = TICRATE/2 --keep draining for a bit to prevent cheese
 		end
 	end
-	if not (player.actionstate) then
+	if player.playerstate == PST_LIVE and not (player.actionstate) then
 		pmo.state = S_PLAY_SPRING
 	end
 end
@@ -633,6 +637,12 @@ S.handleSuperFlying = function()
 					momz = $-(FRACUNIT*3/2)
 				end
 				P_SetObjectMomZ(pmo, momz-(pmo.momz/16), true)
+				--ground cancel
+				if (P_IsObjectOnGround(pmo) or pmo.eflags & MFE_JUSTHITFLOOR)
+				and not (p.pflags & PF_JUMPDOWN)
+				then
+					S.triggerFlight(p, false)
+				end
 			end
 		elseif pmo and pmo.superflying then
 			S.triggerFlight(p, false)
