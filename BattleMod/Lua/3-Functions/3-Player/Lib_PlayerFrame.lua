@@ -73,8 +73,12 @@ B.PlayerThinkFrame = function(player)
 		player.autobalancing = nil
 	end
 
-	if CV.RingLimit and B.BattleGametype() then
-		player.rings = min($, CV.RingLimit.value)
+	local limit = CV.RingLimit.value
+	if limit and B.BattleGametype() then
+		if player.gotmaxrings and leveltime%(TICRATE/5)==0 then
+			player.gotmaxrings = $-1
+		end
+		player.rings = min($, limit + player.gotmaxrings)
 	end
 
 	--gotta put this before the sanity checks...

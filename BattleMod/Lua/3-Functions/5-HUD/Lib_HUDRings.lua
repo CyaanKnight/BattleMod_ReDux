@@ -5,7 +5,7 @@ local TF_WHITE = 1
 local TF_YELLOW = 2
 local TF_RED = 3
 
-local function spawnSparkle(v, f, x, y, m1, m2, s)
+local function spawnSparkle(v, f, x, y, m1, m2, s, col)
 	table.insert(hudobjs, {
 		drawtype = "sprite",
 		string = "SPRK",
@@ -19,7 +19,9 @@ local function spawnSparkle(v, f, x, y, m1, m2, s)
 		momy = m1 or 0,
 		momx = m2 or 0,
 		friction = FRACUNIT * 7 / 8,
-		scale = s or FRACUNIT/2
+		scale = s or FRACUNIT/2,
+		skin = col and TC_RAINBOW or TC_DEFAULT,
+		color = col
 	})
 end
 
@@ -111,25 +113,32 @@ B.RingsHUD = function(v, player, cam)
 	local actionrings = player.actionrings or player.lastactionrings or 0
 	local patch2
 	local patch2percent 
+	local limit = CV.RingLimit.value
 	if player.rings == 0 and (leveltime/5 & 1) and not (player.isjettysyn) then
 		ringpatchname = "HUD_RINGR"
 	elseif player.rings < actionrings then
 		ringpatchname = "HUD_RINGG"
-	elseif CV.RingLimit and B.BattleGametype() then
+	elseif limit and B.BattleGametype() then
 		patch2 = v.cachePatch("HUD_RINGG")
-		patch2percent = FU - FixedDiv(player.rings, CV.RingLimit.value)
+		patch2percent = FU - FixedDiv(player.rings, limit)
 		patch2percent = max(0, $)
 	end
 	local ringpatch = v.cachePatch(ringpatchname)
-	v.drawScaled(x*FRACUNIT, y*FRACUNIT, scale, ringpatch, flags_hudtrans)
+	local ringcolor = nil
+	local ringcolormap = nil
+	if player.gotmaxrings then
+		ringcolor = SKINCOLOR_ICY
+		ringcolormap = v.getColormap(TC_RAINBOW, ringcolor)
+	end
+	v.drawScaled(x*FRACUNIT, y*FRACUNIT, scale, ringpatch, flags_hudtrans, ringcolormap)
 	if patch2 and patch2percent then
 		v.drawCropped(x*FU, y*FU, scale, scale, patch2, flags_hudtrans, nil, 0, 0, patch2.width*FU, patch2.height*patch2percent)
-	elseif CV.RingLimit and B.BattleGametype() and player.rings >= CV.RingLimit.value and leveltime > TICRATE and (leveltime % 5 == 0) then
+	elseif limit and B.BattleGametype() and player.rings >= limit and leveltime > TICRATE and (leveltime % 5 == 0) then
 		local r = function() return v.RandomFixed() - v.RandomFixed() end
 		local r1 = function() return (ringpatch.width/4)*r() end
 		local r2 = function() return (ringpatch.height/4)*r() end
 		local s = function() return (scale/3)+(FixedMul(scale/2, v.RandomFixed())) end
-		spawnSparkle(v, flags_hudtrans, x*FU, y*FU, r1(), r2(), s())
+		spawnSparkle(v, flags_hudtrans, x*FU, y*FU, r1(), r2(), s(), ringcolor)
 	end
 
 	--Chaos Ring Radar
@@ -430,7 +439,7 @@ B.RingsHUD = function(v, player, cam)
 	if player.spentrings then
 		local scale2 = FRACUNIT*5 - (player.spentrings * (FRACUNIT*4)/(TICRATE/2))
 		local transrights = B.TIMETRANS(player.spentrings * 6) or 0
-		v.drawScaled(x*FRACUNIT, y*FRACUNIT, scale2, ringpatch, flags|transrights)
+		v.drawScaled(x*FRACUNIT, y*FRACUNIT, scale2, ringpatch, flags|transrights, ringcolormap)
 	end
 
 	if B.TagGametype() and player.actioncooldown and not (player.battletagIT or player.pflags & PF_TAGIT) then

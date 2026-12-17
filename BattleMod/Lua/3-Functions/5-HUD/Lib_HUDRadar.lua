@@ -131,7 +131,7 @@ B.RadarHUD = function(v, player, cam)
 			table.insert(t,F.RedFlag)
 			fade = V_40TRANS
 			fade2 = V_60TRANS
-			local ringin = player.ctfteam == 1 and (player.gotmaxrings or player.gotcrystal)
+			local ringin = player.ctfteam == 1 and (player.gotcrystal)
 			/*if B.BankGametype() then
 				patch_clamped = v.cachePatch("RAD_RING1")
 				patch = v.cachePatch("RAD_RING2")
@@ -154,7 +154,7 @@ B.RadarHUD = function(v, player, cam)
 			table.insert(t,F.BlueFlag)
 			fade = V_40TRANS
 			fade2 = V_60TRANS
-			local ringin = player.ctfteam == 2 and (player.gotmaxrings or player.gotcrystal)
+			local ringin = player.ctfteam == 2 and (player.gotcrystal)
 			flags = $|V_FLIP
 			/*if B.BankGametype() then
 				patch_clamped = v.cachePatch("RAD_RING1")
