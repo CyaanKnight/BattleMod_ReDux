@@ -171,7 +171,7 @@ S.CV_parry = CV_RegisterVar{
 }
 S.CV_superfly = CV_RegisterVar{
 	name = "sh_superfly",
-	defaultvalue = 5, --similar to sh_draindelay, but only applies when flying as super
+	defaultvalue = 2, --similar to sh_draindelay, but only applies when flying as super
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = 0, MAX = 999}
 }
