@@ -81,13 +81,13 @@ S.CV_hitpenalty = CV_RegisterVar{
 }
 S.CV_tapcost = CV_RegisterVar{
 	name = "sh_tapcost",
-	defaultvalue = -10, --amount of shield lost when first tapping shield. meant to discourage spamming
+	defaultvalue = -5, --amount of shield lost when letting go of shield. meant to discourage spamming
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = -999, MAX = 999}
 }
 S.CV_stale = CV_RegisterVar{
 	name = "sh_stale",
-	defaultvalue = TICRATE, --how long the player's regen will be dampened after letting go of shield
+	defaultvalue = TICRATE, --how long the player's regen will be dampened after letting go of shield. also doubles tapcost
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = -999, MAX = 999}
 }
@@ -473,7 +473,6 @@ S.ThinkFrame = function()
 		if can_shield and (pressing_guard or player.shieldhitstun) then
 			player.powers[pw_nocontrol] = max($,2)
 			if not player.shielding then
-				player.futureshield = $ and $+S.CV_tapcost.value or S.CV_tapcost.value
 				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdon or sfx_grdonu)
 			end
 			if (player.shielding % S.CV_drain.value == 0) and not player.shieldhitstun then S.changeShield(player, -1, true) end
@@ -516,20 +515,28 @@ S.ThinkFrame = function()
 					S.changeShield(player, 1)
 				end
 			end
-			--just released shield; apply some parry frames, lag and stale
+			--just released shield
 			if player.shielding then
 				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdoff or sfx_grdofu)
 				player.shieldcooldown = S.CV_cooldown.value
+				--apply some parry frames
 				if S.CV_perfect.value and not (player.shieldfalloff) then
 					player.perfecttics = S.CV_perfect.value
 				end
+				--lag
 				if B and S.CV_lag.value and player.speed > pmo.scale then
 					local ang = R_PointToAngle2(0,0,-pmo.momx,-pmo.momy)
 					B.DoPlayerFlinch(player, S.CV_lag.value*(player.speed/FRACUNIT)/5, ang, -player.speed*2/3, false)
 				end
-				if S.CV_stale.value then
-					player.dodgecooldown = $ or 0
-					player.dodgecooldown = max($, S.CV_stale.value)
+				--tapcost and stale
+					local tapcost = S.CV_tapcost.value
+					if B and player.dodgecooldown then
+						tapcost = $*2
+					end
+					player.futureshield = $ and $+tapcost or tapcost 
+					if S.CV_stale.value then
+						player.dodgecooldown = $ or 0
+						player.dodgecooldown = max($, S.CV_stale.value)
 				end
 			elseif pmo and pmo.sprite2 == SPR2_TRNS and player.playerstate == PST_LIVE and player.shieldcooldown and not player.powers[pw_super] then
 				pmo.sprite2 = SPR2_STND
