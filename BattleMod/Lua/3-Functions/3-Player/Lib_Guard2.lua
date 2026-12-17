@@ -482,7 +482,7 @@ S.ThinkFrame = function()
 			player.skidtime = 0
 			player.weapondelay = $+1
 			--spin cancelling nerf
-			if player.pflags & PF_SPINNING and B and S.CV_lag.value then
+			if player.pflags & PF_SPINNING and player.speed > pmo.scale and B and S.CV_lag.value then
 				local ang = R_PointToAngle2(0,0,-pmo.momx,-pmo.momy)
 				local time = (TICRATE/2) + (S.CV_lag.value*5)
 				B.DoPlayerFlinch(player, time, ang, -player.speed/2, false)
