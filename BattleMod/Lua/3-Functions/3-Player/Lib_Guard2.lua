@@ -505,6 +505,9 @@ S.ThinkFrame = function()
 			local regentics = S.CV_regen.value
 			if player.dodgecooldown then
 				regentics = $*2
+				if not B then
+					player.dodgecooldown = $-1
+				end
 			end
 			if pmo and pmo.valid then
 				local superflying = pmo.superflying or (pmo.battle_super and player.dodgecooldown)
@@ -529,14 +532,16 @@ S.ThinkFrame = function()
 					B.DoPlayerFlinch(player, S.CV_lag.value*(player.speed/FRACUNIT)/5, ang, -player.speed*2/3, false)
 				end
 				--tapcost and stale
+				if not (player.shieldfalloff) then
 					local tapcost = S.CV_tapcost.value
-					if B and player.dodgecooldown then
+					if player.dodgecooldown then
 						tapcost = $*2
 					end
 					player.futureshield = $ and $+tapcost or tapcost 
 					if S.CV_stale.value then
 						player.dodgecooldown = $ or 0
 						player.dodgecooldown = max($, S.CV_stale.value)
+					end
 				end
 			elseif pmo and pmo.sprite2 == SPR2_TRNS and player.playerstate == PST_LIVE and player.shieldcooldown and not player.powers[pw_super] then
 				pmo.sprite2 = SPR2_STND
