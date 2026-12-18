@@ -660,7 +660,7 @@ S.handleSuperFlying = function()
 					p.cmd.buttons = $ &~ BT_SPIN
 					momz = $-(FRACUNIT*3/2)
 				end
-				P_SetObjectMomZ(pmo, momz-(pmo.momz/16), true)
+				P_SetObjectMomZ(pmo, momz-(pmo.momz/16*P_MobjFlip(pmo)), true)
 				--ground cancel
 				if (P_IsObjectOnGround(pmo) or pmo.eflags & MFE_JUSTHITFLOOR)
 				and not (p.pflags & PF_JUMPDOWN)
