@@ -213,6 +213,7 @@ B.Action.Lunge = function(mo,doaction)
 	local lockon = P_LookForEnemies(player, false, false)
 	if lockon and lockon.valid then
 		player.actiontext = "Lunge \x83(target)" --green
+		P_SpawnLockOn(player, lockon, mobjinfo[MT_LOCKON].spawnstate)
 		if doaction == 1 then
 			mo.tracer = lockon
 			mo.target = lockon
