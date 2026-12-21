@@ -214,6 +214,7 @@ end
 B.UpdateRecoilState = function(mo)
 	if not(mo and mo.valid and mo.health and mo.player) then return nil //Object invalid
 	elseif mo.player.powers[pw_nocontrol] > 0 and mo.recoilangle != nil and mo.recoilthrust != nil then
+		local override = mo.air_recoilanim_override or (mo.battle_superstate and mo.battle_superstate != SS_SUPER)
 		if P_PlayerInPain(mo.player) then
 			mo.recoilangle = nil
 			mo.recoilthrust = nil
@@ -221,13 +222,13 @@ B.UpdateRecoilState = function(mo)
 		end
 		if P_IsObjectOnGround(mo) then //Grounded
 			if not(mo.player.charability == CA_GLIDEANDCLIMB) then
-				if not(mo.recoilanim_override) then
+				if not(override) then
 					mo.state = S_PLAY_SKID
 					mo.player.panim = 0
 					mo.frame = 0
 				end
 			else
-				if not(mo.recoilanim_override) then
+				if not(override) then
 					mo.state = S_PLAY_GLIDE_LANDING
 				end
 				mo.player.powers[pw_nocontrol] = $-1
@@ -245,7 +246,7 @@ B.UpdateRecoilState = function(mo)
 			//Keep our variables up with current trajectory
 			mo.recoilthrust = FixedHypot(mo.momx,mo.momy)
 			mo.recoilangle = R_PointToAngle2(0,0,mo.momx,mo.momy)
-			if not(mo.recoilanim_override) then
+			if not(override) then
 				mo.player.panim = PA_FALL
 				mo.state = S_PLAY_FALL
 			end

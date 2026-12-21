@@ -543,7 +543,10 @@ S.ThinkFrame = function()
 						player.dodgecooldown = max($, S.CV_stale.value)
 					end
 				end
-			elseif pmo and pmo.sprite2 == SPR2_TRNS and player.playerstate == PST_LIVE and player.shieldcooldown and not player.powers[pw_super] then
+			elseif pmo and pmo.sprite2 == SPR2_TRNS
+			and player.playerstate == PST_LIVE and player.shieldcooldown
+			and not (pmo.battle_super or player.powers[pw_super])
+			then
 				pmo.sprite2 = SPR2_STND
 				pmo.state = S_PLAY_WALK
 			end
@@ -590,7 +593,11 @@ S.triggerFlight = function(player, value)
 			player.dodgecooldown = TICRATE/2 --keep draining for a bit to prevent cheese
 		end
 	end
-	if player.playerstate == PST_LIVE and not (player.actionstate) then
+	--anim
+	if player.playerstate == PST_LIVE
+	and pmo.battle_superstate == SS_SUPER
+	and not (player.actionstate)
+	then
 		pmo.state = S_PLAY_SPRING
 	end
 end
