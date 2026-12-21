@@ -580,11 +580,24 @@ S.triggerFlight = function(player, value)
 	pmo.superflying = value
 	if value then
 		pmo.flags = $ | MF_NOGRAVITY
+		player.pflags = $ &~ PF_SPINNING
 		if P_IsObjectOnGround(pmo) or pmo.eflags & MFE_JUSTHITFLOOR then
+			if (player.charflags & SF_MACHINE) then
+				S_StartSound(pmo, sfx_beflap)
+			else
+				S_StartSound(pmo, sfx_s3ka0)
+			end
 			P_SetObjectMomZ(pmo, 2*FRACUNIT, false)
 			player.pflags = $ | PF_JUMPDOWN | PF_JUMPED
+		else
+			S_StartSound(pmo, sfx_s3ka0)
 		end
 	else
+		if (player.shield > 1) then
+			S_StartSound(pmo, sfx_s3k64)
+		else
+			S_StartSound(pmo, sfx_ngskid)
+		end
 		pmo.flags = $ &~ MF_NOGRAVITY
 		player.pflags = $ | PF_JUMPDOWN
 		player.pflags = $ | PF_SPINDOWN

@@ -171,18 +171,19 @@ B.ActionHUD=function(v, player, cam)
 	local guardoverride = tonumber(player.canguard) and tonumber(player.canguard) > 1
 	if not (CV.Guard.value or guardoverride) then return end
 	
-	if not (player.mo and player.mo.valid) then return end
+	local mo = player.mo
+	if not (mo and mo.valid) then return end
 	
 	yoffset = $+10
-	local patch = v.cachePatch("PARRYBT")
+	local patch = "PARRYBT"
 	local textcolor = 0
 	local canguard = (player.canguard
 		and CV.parrytoggle.value
 		and not player.actionstate)
 	local candodge = (player.canguard
 		and CV.airtoggle.value
-		and player.mo.state ~= S_PLAY_PAIN
-		and player.mo.state ~= S_PLAY_STUN
+		and mo.state ~= S_PLAY_PAIN
+		and mo.state ~= S_PLAY_STUN
 		and player.airdodge == 0
 		and player.playerstate == PST_LIVE
 		and not player.exiting
@@ -193,24 +194,36 @@ B.ActionHUD=function(v, player, cam)
 		and not player.revenge
 		and not player.powers[pw_nocontrol]
 		and not player.powers[pw_carry]
-		and not P_IsObjectOnGround(player.mo))
+		and not P_IsObjectOnGround(mo))
 	
 	textcolor = "\x80"
+	local iconxoffset = xoffset+1
+	local iconyoffset = yoffset-1
 	if guardoverride then
 		text = player.guardtext
-	elseif P_IsObjectOnGround(player.mo) and (canguard or player.shielding) then
+	elseif (P_IsObjectOnGround(player.mo) and (canguard or player.shielding) or (mo.battle_super and Lumy_Shield.CV_superfly.value)) then
 		if CV.parrytoggle.value == 1 then
 			text = "Guard"
 		else
 			local scale = FRACUNIT
 			local meter = v.cachePatch("GUARDBAR")
-			v.draw(xoffset+1,yoffset-1,patch,flags)
+			patch = "PARRYBT"
+			if mo.battle_super then
+				patch = "DODGEBT"
+				iconxoffset = $-1
+				iconyoffset = $+1
+			end
+			patch = v.cachePatch($)
+			v.draw(iconxoffset,iconyoffset,patch,flags)
 			v.drawScaled((xoffset+10)*FU, yoffset*FU, scale, meter, flags, v.getColormap(TC_RAINBOW, SKINCOLOR_BLACK))
 			local percent = FixedDiv(player.shield, player.maxshield)
 			v.drawCropped((xoffset+10)*FU, yoffset*FU, scale, scale, meter, flags, nil, 0, 0, max(1,meter.width*percent), meter.height*scale)
 		end
 	elseif candodge then
 		text = "Air Dodge"
+		patch = "DODGEBT"
+		iconxoffset = $-1
+		iconyoffset = $+1
 		if player.dodgecooldown then
 			if player.dodgecooldown > CV.dodgetime.value*TICRATE/2 then
 				textcolor = "\x85"
@@ -225,6 +238,7 @@ B.ActionHUD=function(v, player, cam)
 		return
 	end
 	text = textcolor .. " " .. $
-	v.draw(xoffset+1,yoffset-1,patch,flags)
+	patch = v.cachePatch($)
+	v.draw(iconxoffset,iconyoffset,patch,flags)
 	v.drawString(xoffset+10,yoffset,text,flags,align)
 end
