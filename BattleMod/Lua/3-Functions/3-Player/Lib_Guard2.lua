@@ -519,7 +519,7 @@ S.ThinkFrame = function()
 				end
 			end
 			--just released shield
-			if player.shielding and not (player.guard and player.guard == 1) then
+			if player.shielding and (not (pmo.battle_super)) and not (player.guard and player.guard == 1) then
 				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdoff or sfx_grdofu)
 				player.shieldcooldown = S.CV_cooldown.value
 				--apply some parry frames
