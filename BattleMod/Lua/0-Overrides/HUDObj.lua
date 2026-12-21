@@ -143,11 +143,13 @@ hud.add(function(v, player, cam)
 			setmetatable(obj, mt)
 		end
 		-- Do timers
-		obj.tics = $ + 1
-		obj.fuse = max(-1, $ - 1)
-		if obj.fuse == 0
-			table.remove(hudobjs, n)
-			continue			
+		if player != secondarydisplayplayer then
+			obj.tics = $ + 1
+			obj.fuse = max(-1, $ - 1)
+			if obj.fuse == 0
+				table.remove(hudobjs, n)
+				continue			
+			end
 		end
 		-- Do animation
 		if obj.animspeed > 0 
@@ -169,10 +171,12 @@ hud.add(function(v, player, cam)
 		-- Apply movement
 		local xfriction = FixedMul(obj.friction, obj.xfriction)
 		local yfriction = FixedMul(obj.friction, obj.yfriction)
-		obj.momx = FixedMul($ + obj.accelx, xfriction)
-		obj.momy = FixedMul($ + obj.accely, yfriction)
-		obj.x = $ + obj.momx
-		obj.y = $ + obj.momy
+		if player != secondarydisplayplayer then
+			obj.momx = FixedMul($ + obj.accelx, xfriction)
+			obj.momy = FixedMul($ + obj.accely, yfriction)
+			obj.x = $ + obj.momx
+			obj.y = $ + obj.momy
+		end
 		
 		-- Draw items
 		if obj.string == nil
