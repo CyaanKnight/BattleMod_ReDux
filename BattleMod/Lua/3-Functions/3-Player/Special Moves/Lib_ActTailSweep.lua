@@ -376,7 +376,7 @@ B.Action.TailSwipe = function(mo,doaction)
 	
 	//Start charging attack
 	if chargetrigger
-		B.PayRings(player,player.actionrings)
+		--B.PayRings(player,player.actionrings)
 		player.actionstate = state_charging
 		player.actiontime = 0
 		player.ledgemeter = (FRACUNIT*2) - (FRACUNIT/5)
@@ -508,6 +508,8 @@ B.Action.TailSwipe = function(mo,doaction)
 		P_SpawnParaloop(mo.x,mo.y,mo.z,mo.scale*64,12,MT_DUST,ANGLE_90,nil,true)
 		S_StartSound(mo,sfx_spdpad)
 	elseif sweeptrigger then
+		B.PayRings(player)
+
 		--Set state
 		player.actionstate = state_sweep
 
