@@ -32,7 +32,7 @@ COM_AddCommand("teamcolors", function(_, ...)
 
 		local skincolor = R_GetColorByName(color)
 
-		if not(skincolor) then
+		if not(skincolor and B.VerifyColor(skincolor)) then
 			print(direction.." team skincolor '"..args[i].."'was not valid, it will remain unchanged.")
 			continue
 		end
