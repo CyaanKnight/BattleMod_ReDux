@@ -286,7 +286,7 @@ end
 local function cctf_hud(v, p, cam)
 	update_pos(p)
 
-	local teamhud = B.TeamHUDInfo[gametype]
+	local teamhud = B.TeamHUDInfo[gametype] or B.TeamHUDInfo[GT_TEAMARENA]
 
 	local patch_flags = V_HUDTRANS|V_PERPLAYER|V_SNAPTOTOP
 

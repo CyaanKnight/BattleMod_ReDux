@@ -29,7 +29,7 @@ B.CustomIntermissionEmblems = function(v)
     local right_iconcolor = v.getColormap(0, B.GetIconColor(1))
 
 
-    local teamhud = B.TeamHUDInfo[gametype]
+    local teamhud = B.TeamHUDInfo[gametype] or B.TeamHUDInfo[GT_TEAMARENA]
 
     local border = (teamhud.border_type) or "TEAM_ARENA"
 
