@@ -4,7 +4,7 @@ local color = "\140"
 local S = Lumy_Shield
 local USE_SHITALAR = true
 
-freeslot("sfx_grdon","sfx_grdoff","sfx_grdonu","sfx_grdofu","sfx_grdhit","sfx_grdmed","sfx_grdstr","sfx_shbrk","sfx_dizzy","sfx_dizzyl","sfx_barbrk","sfx_fbrbrk",
+freeslot("sfx_grdon","sfx_grdoff","sfx_grdonu","sfx_grdofu","sfx_grdhit","sfx_grdmed","sfx_grdstr","sfx_shbrk","sfx_dizzy","sfx_dizzyl","sfx_barbrk","sfx_fbrbrk","sfx_shperf",
 "S_PLAY_SHIELDSTUN", "MT_GUARDORB","S_GUARD_IDLE","S_GUARD_ACTIVE","SPR_GSHI","SPR2_SHIT", "SPR2_GARD")
 
 sfxinfo[sfx_grdon].caption = "Guard on"
@@ -19,6 +19,7 @@ sfxinfo[sfx_dizzy].caption = "Dizzy"
 sfxinfo[sfx_dizzyl].caption = "Bird chirping"
 sfxinfo[sfx_barbrk].caption = "Barrier break"
 sfxinfo[sfx_fbrbrk].caption = "Final barrier break"
+sfxinfo[sfx_shperf].caption = "Perfect block"
 
 mobjinfo[MT_GUARDORB] = {
 	spawnstate = S_GUARD_IDLE, 
@@ -129,7 +130,13 @@ local enabled = CV_RegisterVar{
 }
 S.CV_perfect = CV_RegisterVar{
 	name = "sh_perfect",
-	defaultvalue = 0, --amount of frames you have to release shield after blocking an attack to get a perfect parry
+	defaultvalue = 4, --activating shield will make your block be perfect for this amount of frames
+	flags = CV_NETVAR,
+	PossibleValue = {MIN = 0, MAX = 999}
+}
+S.CV_perfectrelease = CV_RegisterVar{
+	name = "sh_perfectrelease",
+	defaultvalue = 4, --releasing shield will make your block be perfect for this amount of frames
 	flags = CV_NETVAR,
 	PossibleValue = {MIN = 0, MAX = 999}
 }
@@ -434,10 +441,15 @@ S.ThinkFrame = function()
 			end
 		end
 
-		if not player.perfecttics then
+		if not (player.perfecttics) then
 			player.perfecttics = 0
+		else
+			if player.perfecttics > 0 then
+				player.perfecttics = $-1
+			else
+				player.perfecttics = $+1
+			end
 		end
-		player.perfecttics = max(0,$-1)
 		if (player.mo and not P_IsObjectOnGround(player.mo)) or player.battle_atk then
 			player.perfecttics = 0
 		end
@@ -473,7 +485,12 @@ S.ThinkFrame = function()
 		if can_shield and (pressing_guard or player.shieldhitstun) then
 			player.powers[pw_nocontrol] = max($,2)
 			if not player.shielding then
+				--just activated shield
 				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdon or sfx_grdonu)
+				--apply some parry frames
+				if S.CV_perfect.value and not (player.shieldfalloff) then
+					player.perfecttics = S.CV_perfect.value
+				end
 			end
 			if (player.shielding % S.CV_drain.value == 0) and not player.shieldhitstun then S.changeShield(player, -1, true) end
 			pmo.state = S_PLAY_STND
@@ -523,8 +540,8 @@ S.ThinkFrame = function()
 				S_StartSound(pmo,S.CCV_sfx.value!=0 and sfx_grdoff or sfx_grdofu)
 				player.shieldcooldown = S.CV_cooldown.value
 				--apply some parry frames
-				if S.CV_perfect.value and not (player.shieldfalloff) then
-					player.perfecttics = S.CV_perfect.value
+				if S.CV_perfectrelease.value and not (player.shieldfalloff) then
+					player.perfecttics = -S.CV_perfectrelease.value
 				end
 				--lag
 				if B and S.CV_lag.value and player.speed > pmo.scale then
@@ -727,7 +744,7 @@ S.doShield = function(target,inflictor,source,damage,damagetype)
 	--guard cases (how ironic)
 	if (p1 and p2 and CBW_Battle and CBW_Battle.MyTeam(p1,p2) and CV_FindVar("friendlyfire").value < 1) then return end
 	if S.CV_omnishield.value == 0 and not (target.player and (inflictor or source) and p2) and not (CBW_Battle and source and source.type == MT_SPARRINGDUMMY) then return end --target and source weren't players
-	if (p2 and p2.isjettysyn == true) or p1.powers[pw_flashing] then return end --preventing taking shielddmg from the same attacks too quickly
+	if (p2 and p2.isjettysyn == true) or p1.powers[pw_flashing] or p1.nodamage then return end --preventing taking shielddmg from the same attacks too quickly
 	
 	--assume it is a projectile by default
 	local multiplier = 1
@@ -740,21 +757,32 @@ S.doShield = function(target,inflictor,source,damage,damagetype)
 		multiplier = 2
 		local atk = min(3, p2.battle_atk)
 		bonus = S.CV_strbonus.value*atk
+		if p1.perfecttics and p1.perfecttics > 0 then
+			p2.powers[pw_nocontrol] = max($, TICRATE/2)
+		end
 	end
 
 	--successfully parried an attack
 	if p1.perfecttics then
+		local positive = p1.perfecttics > 0
 		p1.perfecttics = 0
-		if CBW_Battle and CBW_Battle.GuardFunc and CBW_Battle.GuardFunc.Parry then
-			p1.guard = 1
-			CBW_Battle.GuardFunc.Parry(target, inflictor, source, damage, damagetype)
+		if CBW_Battle then
+			p1.nodamage = max($, TICRATE)
+			local nega = P_SpawnMobjFromMobj(source,0,0,0,MT_NEGASHIELD)
+			S_StartSound(nega, sfx_shperf)
+			nega.target = target
+			nega.colorized = true
+			if positive then
+				nega.color = SKINCOLOR_SKY
+			else
+				nega.color = SKINCOLOR_GOLDENROD
+			end
 			return false
 		else
 			p1.powers[pw_flashing] = max($,TICRATE)
 			local spark = P_SpawnMobjFromMobj(target,0,0,0,MT_SUPERSPARK)
+			S_StartSound(spark, sfx_shperf)
 			spark.scale = $*3
-			S_StartSound(target,sfx_cdpcm9)
-			S_StartSound(target,sfx_s259)
 			return false
 		end
 	end
@@ -824,7 +852,7 @@ S.tookDamage = function(mo)
 	local p = mo.player
 	if p then 
 		p.shieldstun = 0
-		if p.shield and p.maxshield and S.IsEnabled() and not p.dontUseShield then
+		if p.shield and p.maxshield and S.IsEnabled() and P_PlayerInPain(p) and not p.dontUseShield then
 			p.futureshield = $ and $ + S.CV_pity.value or S.CV_pity.value
 			local exceed = max(0,(p.shield+p.futureshield)-p.maxshield)
 			p.futureshield = $ - exceed

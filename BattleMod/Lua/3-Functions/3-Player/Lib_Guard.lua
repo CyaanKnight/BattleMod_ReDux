@@ -292,8 +292,10 @@ B.NegaShieldThinker = function(mobj)
 	if not mobj.target return end
 	mobj.scale = FixedMul(skins[mobj.target.skin].shieldscale, mobj.target.scale*3/2)*2
 	P_MoveOrigin(mobj, mobj.target.x, mobj.target.y, mobj.target.z+(mobj.target.height/2))
-	mobj.colorized = true
-	mobj.color = SKINCOLOR_BLACK
+	if not mobj.colorized then
+		mobj.colorized = true
+		mobj.color = SKINCOLOR_BLACK
+		mobj.blendmode = AST_MODULATE
+	end
 	mobj.flags2 = $^^MF2_DONTDRAW
-	mobj.blendmode = AST_MODULATE
 end
