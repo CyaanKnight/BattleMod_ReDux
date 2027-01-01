@@ -481,7 +481,8 @@ B.RingsHUD = function(v, player, cam)
 			return
 		end
 
-		y=$-24
+		y=$-40
+		x=$-50
 		local maxshield = Lumy_Shield.CV_maxshield.value
 		local danger_threshold = maxshield/2
 		local th = CV.FindVar("translucenthud")
