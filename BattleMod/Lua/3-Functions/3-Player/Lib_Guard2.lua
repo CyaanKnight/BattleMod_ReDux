@@ -502,6 +502,7 @@ S.ThinkFrame = function()
 			end
 			player.shielding = $+1
 			player.skidtime = 0
+			pmo.recoilthrust = nil
 			player.weapondelay = $+1
 			--spin cancelling nerf
 			if player.pflags & PF_SPINNING and player.speed > pmo.scale and B and S.CV_lag.value then
